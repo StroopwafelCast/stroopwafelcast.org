@@ -62,33 +62,6 @@ const gallery = [
   },
 ].filter((g) => shot(g.name))
 
-const platforms = [
-  {
-    icon: "hugeicons:server",
-    title: "Linux with Docker",
-    text: "A PC, mini PC or x86 NAS. The TV and radio sticks need Linux.",
-    href: "/docs/install/",
-  },
-  {
-    icon: "hugeicons:database",
-    title: "TrueNAS SCALE",
-    text: "A custom app on TrueNAS 24.10 or newer, with the NVIDIA card if it has one.",
-    href: "/docs/truenas/",
-  },
-  {
-    icon: "hugeicons:laptop",
-    title: "Windows or a Mac",
-    text: "With Docker Desktop, for everything but the TV and radio sticks.",
-    href: "/docs/install/",
-  },
-  {
-    icon: "hugeicons:flash",
-    title: "An NVIDIA card",
-    text: "Optional: converts films many times faster than they play. Without one the processor does it.",
-    href: "/docs/video-conversion/",
-  },
-]
-
 const hero = shot("home")
 const phone = shot("phone-film") ?? shot("phone-home")
 const tv = shot("tv-home")
@@ -214,24 +187,6 @@ const tv = shot("tv-home")
       </div>
     </section>
   )}
-
-  <!-- Where it runs -->
-  <section class="border-t border-ink-800 bg-ink-900/60 py-16 lg:py-20">
-    <div class="wrap">
-      <p class="eyebrow">Where it runs</p>
-      <h2 class="mt-2 text-3xl font-bold tracking-tight text-ink-50">One container on a computer that stays on</h2>
-      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {platforms.map((p) => (
-          <a href={p.href} class="group rounded-xl border border-ink-800 bg-ink-900 p-6 transition-colors hover:border-ink-600">
-            <Icon name={p.icon} class="size-6 text-caramel-light" />
-            <h3 class="mt-4 font-semibold text-ink-50">{p.title}</h3>
-            <p class="mt-1.5 text-[0.9375rem] leading-relaxed text-ink-400">{p.text}</p>
-          </a>
-        ))}
-      </div>
-      <p class="mt-6 text-sm text-ink-500">An x86-64 (Intel or AMD) processor; ARM isn't supported yet.</p>
-    </div>
-  </section>
 
   <!-- Open source -->
   <section class="border-t border-ink-800 bg-ink-900">

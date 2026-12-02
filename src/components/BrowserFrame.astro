@@ -1,0 +1,29 @@
+---
+import { Image } from "astro:assets"
+import type { ImageMetadata } from "astro"
+
+interface Props {
+  src: ImageMetadata
+  alt: string
+  path: string
+  sizes: string
+  loading?: "eager" | "lazy"
+}
+
+const { src, alt, path, sizes, loading = "lazy" } = Astro.props
+---
+
+<div class="overflow-hidden rounded-lg border border-ink-700 bg-ink-900 shadow-[0_32px_64px_-24px_rgb(0_0_0/0.7)]">
+  <div class="flex h-9 items-center gap-3 border-b border-ink-800 bg-ink-850 px-3.5">
+    <div class="flex gap-1.5" aria-hidden="true">
+      <span class="size-2.5 rounded-full bg-ink-700"></span>
+      <span class="size-2.5 rounded-full bg-ink-700"></span>
+      <span class="size-2.5 rounded-full bg-ink-700"></span>
+    </div>
+    <div class="mx-auto min-w-0 max-w-sm flex-1 truncate rounded bg-ink-950 px-3 py-0.5 text-center text-xs text-ink-500">
+      media.home:8097{path}
+    </div>
+    <div class="w-[42px]" aria-hidden="true"></div>
+  </div>
+  <Image src={src} alt={alt} sizes={sizes} widths={[640, 1280, 2560]} loading={loading} class="block h-auto w-full" />
+</div>

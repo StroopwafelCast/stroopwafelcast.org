@@ -1,0 +1,31 @@
+/* The guide and changelog (Starlight): Tailwind without its reset, Starlight's colours from the shared palette. */
+@layer base, starlight, theme, components, utilities;
+
+@import "@astrojs/starlight-tailwind";
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "@fontsource-variable/inter";
+@import "./theme.css";
+
+@theme {
+  --color-accent-200: #f6d3a0;
+  --color-accent-600: #a85d12;
+  --color-accent-900: #4a2508;
+  --color-accent-950: #2e1704;
+
+  --color-gray-100: var(--color-ink-100);
+  --color-gray-200: var(--color-ink-200);
+  --color-gray-300: var(--color-ink-300);
+  --color-gray-400: var(--color-ink-400);
+  --color-gray-500: var(--color-ink-500);
+  --color-gray-600: var(--color-ink-600);
+  --color-gray-700: var(--color-ink-700);
+  --color-gray-800: var(--color-ink-800);
+  --color-gray-900: var(--color-ink-900);
+}
+
+/* The lockup is a wide picture: keep it the header's height. */
+.site-title img {
+  height: 2rem;
+  width: auto;
+}

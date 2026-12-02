@@ -1,0 +1,39 @@
+---
+interface Props {
+  code: string
+  label?: string
+}
+
+const { code, label = "Terminal" } = Astro.props
+const lines = code.split("\n")
+// What's copied: the commands, without the comments.
+const commands = lines.filter((l) => !l.startsWith("#")).join("\n")
+---
+
+<div class="code-block min-w-0 max-w-full overflow-hidden rounded-lg border border-ink-700 bg-ink-950 text-ink-100">
+  <div class="flex items-center justify-between border-b border-ink-800 px-4 py-2">
+    <span class="text-xs font-medium text-ink-500">{label}</span>
+    <button
+      type="button"
+      class="copy rounded px-2 py-1 text-xs font-semibold text-ink-300 transition-colors hover:bg-ink-800 hover:text-ink-100"
+      data-code={commands}
+    >
+      Copy
+    </button>
+  </div>
+  <pre class="overflow-x-auto px-4 py-4 font-mono text-[0.8125rem] leading-relaxed"><code>{lines.map((line, i) => <Fragment>{i > 0 && "\n"}{line.startsWith("#") ? <span class="text-ink-500">{line}</span> : <Fragment><span class="select-none text-caramel">$ </span>{line}</Fragment>}</Fragment>)}</code></pre>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>(".code-block .copy").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.code ?? "")
+        btn.textContent = "Copied"
+      } catch {
+        btn.textContent = "Failed"
+      }
+      setTimeout(() => (btn.textContent = "Copy"), 1500)
+    })
+  })
+</script>

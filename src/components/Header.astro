@@ -1,0 +1,39 @@
+---
+import { Image } from "astro:assets"
+import { Icon } from "astro-icon/components"
+import lockup from "../assets/lockup.png"
+
+const links = [
+  { href: "/#features", label: "Features" },
+  { href: "/#screenshots", label: "Screenshots" },
+  { href: "/docs/install/", label: "Guide" },
+  { href: "/changelog/", label: "Changelog" },
+]
+---
+
+<header class="sticky top-0 z-20 border-b border-ink-800 bg-ink-950/90 backdrop-blur">
+  <div class="wrap flex h-16 items-center gap-8">
+    <a href="/" class="shrink-0" aria-label="StroopwafelCast home">
+      <Image src={lockup} alt="StroopwafelCast" height={34} densities={[1, 2]} loading="eager" class="h-[34px] w-auto" />
+    </a>
+    <nav class="hidden items-center gap-1 md:flex">
+      {links.map((l) => (
+        <a href={l.href} class="rounded px-3 py-2 text-[0.9375rem] font-medium text-ink-300 transition-colors hover:bg-ink-850 hover:text-ink-100">
+          {l.label}
+        </a>
+      ))}
+    </nav>
+    <a
+      href="https://github.com/StroopwafelCast/stroopwafelcast"
+      class="ml-auto flex items-center gap-2 rounded-md border border-ink-700 px-3 py-1.5 text-sm font-semibold text-ink-100 transition-colors hover:border-ink-300"
+    >
+      <Icon name="hugeicons:github" class="size-5" />
+      <span>GitHub</span>
+    </a>
+  </div>
+  <nav class="wrap flex gap-1 overflow-x-auto border-t border-ink-850 py-1 md:hidden">
+    {links.map((l) => (
+      <a href={l.href} class="shrink-0 rounded px-3 py-2 text-sm font-medium text-ink-300">{l.label}</a>
+    ))}
+  </nav>
+</header>

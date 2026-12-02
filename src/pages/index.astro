@@ -1,0 +1,255 @@
+---
+import type { ImageMetadata } from "astro"
+import { getCollection } from "astro:content"
+import { Icon } from "astro-icon/components"
+import Base from "../layouts/Base.astro"
+import CodeBlock from "../components/CodeBlock.astro"
+import BrowserFrame from "../components/BrowserFrame.astro"
+import PhoneFrame from "../components/PhoneFrame.astro"
+import app from "../generated/app.json"
+
+// Screenshots of a demo library, made by scripts/screenshots.sh in the app's repo. A missing one is left out.
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/screenshots/*.png", { eager: true })
+const shot = (name: string) => files[`../assets/screenshots/${name}.png`]?.default
+
+const latest = (await getCollection("releases"))
+  .filter((r) => !r.data.prerelease)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())[0]
+
+const quickStart = [
+  "# In a folder of its own:",
+  "curl -O https://stroopwafelcast.org/compose.yaml",
+  "# Point its media lines at your folders, then:",
+  "docker compose up -d",
+].join("\n")
+
+const gallery = [
+  {
+    name: "films",
+    path: "/libraries/films",
+    title: "Your films, with posters",
+    text: "Posters, descriptions and cast from TMDB. Filter by genre, year or what you haven't seen, and let Surprise me pick one.",
+  },
+  {
+    name: "film",
+    path: "/items/sintel",
+    title: "Everything about a film",
+    text: "Cast, extras and the collection it belongs to. Resume where you stopped, on any device.",
+  },
+  {
+    name: "player",
+    path: "/play/sintel",
+    title: "Plays what a browser can't",
+    text: "MKV, HEVC, DTS and Blu-ray subtitles are converted while you watch, at the size your connection carries. Skip intro, chapters and seek previews.",
+  },
+  {
+    name: "series",
+    path: "/items/series",
+    title: "Series by season",
+    text: "Next up on Home, what's left per season, and the subtitles you picked stay on for the next episode.",
+  },
+  {
+    name: "guide",
+    path: "/live-tv?view=guide",
+    title: "Live TV with a guide",
+    text: "Internet playlists, an IPTV subscription or an antenna. Record a programme or a whole series from the guide.",
+  },
+  {
+    name: "album",
+    path: "/music/albums",
+    title: "Your music",
+    text: "Albums, artists with pictures and bios, playlists, and a player that keeps going while you browse. Phone apps play it too, with downloads.",
+  },
+].filter((g) => shot(g.name))
+
+const platforms = [
+  {
+    icon: "hugeicons:server",
+    title: "Linux with Docker",
+    text: "A PC, mini PC or x86 NAS. The TV and radio sticks need Linux.",
+    href: "/docs/install/",
+  },
+  {
+    icon: "hugeicons:database",
+    title: "TrueNAS SCALE",
+    text: "A custom app on TrueNAS 24.10 or newer, with the NVIDIA card if it has one.",
+    href: "/docs/truenas/",
+  },
+  {
+    icon: "hugeicons:laptop",
+    title: "Windows or a Mac",
+    text: "With Docker Desktop, for everything but the TV and radio sticks.",
+    href: "/docs/install/",
+  },
+  {
+    icon: "hugeicons:flash",
+    title: "An NVIDIA card",
+    text: "Optional: converts films many times faster than they play. Without one the processor does it.",
+    href: "/docs/video-conversion/",
+  },
+]
+
+const hero = shot("home")
+const phone = shot("phone-film") ?? shot("phone-home")
+const tv = shot("tv-home")
+---
+
+<Base>
+  <!-- Hero -->
+  <section class="relative overflow-hidden border-b border-ink-800">
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(60%_60%_at_70%_0%,rgb(217_140_43/0.16),transparent)]" aria-hidden="true"></div>
+    <div class="wrap relative grid items-center gap-10 pt-14 pb-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16 lg:pt-20 lg:pb-14">
+      <div>
+        {latest && (
+          <a href={`/changelog/#${latest.id}`} class="inline-flex items-center gap-1.5 rounded-full border border-caramel-dark/60 bg-caramel-dark/15 px-2.5 py-0.5 text-xs font-semibold text-caramel-light transition-colors hover:border-caramel">
+            Latest: {latest.id}
+            <Icon name="hugeicons:arrow-right-01" class="size-3.5" />
+          </a>
+        )}
+        <h1 class="mt-4 text-4xl font-extrabold leading-[1.1] tracking-tight text-ink-50 sm:text-5xl">
+          Your films, series, music, TV and radio. On your own server.
+        </h1>
+        <p class="mt-5 max-w-xl text-lg leading-relaxed text-ink-300">
+          StroopwafelCast plays your own media in the browser: on a computer, a phone (iPhone included) or the TV, with
+          posters and descriptions, converting what a browser can't play while you watch. Live TV, recordings and radio
+          come along if you want them. One Docker container, free and open source.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="/docs/install/" class="btn btn-primary">
+            Install StroopwafelCast
+            <Icon name="hugeicons:arrow-right-01" class="size-4" />
+          </a>
+          <a href="https://github.com/StroopwafelCast/stroopwafelcast" class="btn btn-secondary">
+            <Icon name="hugeicons:github" class="size-5" />
+            View on GitHub
+          </a>
+        </div>
+      </div>
+
+      <div class="min-w-0 rounded-xl border border-ink-800 bg-ink-900 p-5 sm:p-6">
+        <p class="text-sm font-semibold text-ink-100">Run it with Docker Compose</p>
+        <div class="mt-3">
+          <CodeBlock code={quickStart} />
+        </div>
+        <p class="prose-inline mt-4 text-sm leading-relaxed text-ink-400">
+          Then open <code>http://&lt;that computer&gt;:8097</code>, create your account and add your folders.
+          <a href="/docs/install/" class="font-medium text-caramel-light hover:underline">The install guide</a> has the rest.
+        </p>
+      </div>
+    </div>
+    {hero && (
+      <div class="wrap relative pb-14 lg:pb-20">
+        <BrowserFrame
+          src={hero}
+          path="/"
+          alt="StroopwafelCast's Home: Continue watching, Next up, and rows of films and series with their posters"
+          sizes="(min-width: 1200px) 1152px, 100vw"
+          loading="eager"
+        />
+      </div>
+    )}
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="scroll-mt-20 py-16 lg:py-20">
+    <div class="wrap">
+      <p class="eyebrow">Features</p>
+      <h2 class="mt-2 max-w-2xl text-3xl font-bold tracking-tight text-ink-50">Everything a media server at home needs</h2>
+      <div class="mt-10 grid gap-px overflow-hidden rounded-xl border border-ink-800 bg-ink-800 sm:grid-cols-2 lg:grid-cols-4">
+        {app.features.map((f) => (
+          <div class="bg-ink-900 p-6">
+            <div class="flex size-10 items-center justify-center rounded-lg bg-caramel-dark/20 text-caramel-light">
+              <Icon name={`hugeicons:${f.icon}`} class="size-5" />
+            </div>
+            <h3 class="mt-4 font-semibold text-ink-50">{f.title}</h3>
+            <p class="feature-text mt-1.5 text-[0.9375rem] leading-relaxed text-ink-400" set:html={f.html} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Screenshots -->
+  {gallery.length > 0 && (
+    <section id="screenshots" class="scroll-mt-20 border-t border-ink-800 bg-ink-900/60 py-16 lg:py-20">
+      <div class="wrap">
+        <p class="eyebrow">Screenshots</p>
+        <h2 class="mt-2 text-3xl font-bold tracking-tight text-ink-50">A look inside</h2>
+        <div class="mt-12 space-y-16 lg:space-y-20">
+          {gallery.map((g, i) => (
+            <figure class="grid items-center gap-6 lg:grid-cols-12 lg:gap-12">
+              <div class:list={["min-w-0 lg:col-span-8", i % 2 === 1 && "lg:order-2"]}>
+                <BrowserFrame src={shot(g.name)!} path={g.path} alt={`${g.title}: ${g.text}`} sizes="(min-width: 1024px) 760px, 100vw" />
+              </div>
+              <figcaption class="lg:col-span-4">
+                <h3 class="text-xl font-bold tracking-tight text-ink-50">{g.title}</h3>
+                <p class="mt-2 text-[1.0625rem] leading-relaxed text-ink-400">{g.text}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Phone and TV -->
+  {(phone || tv) && (
+    <section class="border-t border-ink-800 py-16 lg:py-20">
+      <div class="wrap">
+        <p class="eyebrow">Every screen</p>
+        <h2 class="mt-2 max-w-2xl text-3xl font-bold tracking-tight text-ink-50">On your phone, and on the TV</h2>
+        <p class="mt-3 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-400">
+          Phones get a layout of their own, iPhones included. On the TV a 10-foot layout works with a controller or a remote,
+          and you sign it in by scanning a code with your phone.
+          <a href="/docs/on-the-tv/" class="font-medium text-caramel-light hover:underline">On the TV</a>
+        </p>
+        <div class="mt-12 grid items-center gap-10 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-16">
+          {phone && <PhoneFrame src={phone} alt="StroopwafelCast on an iPhone" />}
+          {tv && (
+            <div class="min-w-0 rounded-2xl border border-ink-700 bg-ink-850 p-3 shadow-[0_32px_64px_-24px_rgb(0_0_0/0.7)]">
+              <BrowserFrame src={tv} path="/" alt="StroopwafelCast's TV layout, used with a controller" sizes="(min-width: 1024px) 800px, 100vw" />
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Where it runs -->
+  <section class="border-t border-ink-800 bg-ink-900/60 py-16 lg:py-20">
+    <div class="wrap">
+      <p class="eyebrow">Where it runs</p>
+      <h2 class="mt-2 text-3xl font-bold tracking-tight text-ink-50">One container on a computer that stays on</h2>
+      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {platforms.map((p) => (
+          <a href={p.href} class="group rounded-xl border border-ink-800 bg-ink-900 p-6 transition-colors hover:border-ink-600">
+            <Icon name={p.icon} class="size-6 text-caramel-light" />
+            <h3 class="mt-4 font-semibold text-ink-50">{p.title}</h3>
+            <p class="mt-1.5 text-[0.9375rem] leading-relaxed text-ink-400">{p.text}</p>
+          </a>
+        ))}
+      </div>
+      <p class="mt-6 text-sm text-ink-500">An x86-64 (Intel or AMD) processor; ARM isn't supported yet.</p>
+    </div>
+  </section>
+
+  <!-- Open source -->
+  <section class="border-t border-ink-800 bg-ink-900">
+    <div class="wrap flex flex-col items-start justify-between gap-6 py-12 md:flex-row md:items-center">
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight text-ink-50">Free and open source</h2>
+        <p class="mt-2 text-ink-400">
+          StroopwafelCast is free software under the GPL, version 3 or later. Questions, bug reports and pull requests are
+          welcome.
+        </p>
+      </div>
+      <div class="flex shrink-0 flex-wrap gap-3">
+        <a href="https://github.com/StroopwafelCast/stroopwafelcast" class="btn btn-primary">
+          <Icon name="hugeicons:github" class="size-5" />
+          Star on GitHub
+        </a>
+        <a href="https://github.com/StroopwafelCast/stroopwafelcast/issues" class="btn btn-secondary">Open an issue</a>
+      </div>
+    </div>
+  </section>
+</Base>

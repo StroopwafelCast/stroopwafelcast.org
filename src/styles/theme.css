@@ -1,0 +1,23 @@
+/* The palette both stylesheets share: the logo's browns and caramel (scripts/render-logo.mjs in the app's repo). */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, monospace;
+
+  --color-ink-950: #120b06;
+  --color-ink-900: #1c120a;
+  --color-ink-850: #23170d;
+  --color-ink-800: #2c1e12;
+  --color-ink-700: #3e2c1b;
+  --color-ink-600: #5b4431;
+  --color-ink-500: #8a7158;
+  --color-ink-400: #b39a7c;
+  --color-ink-300: #d4bea0;
+  --color-ink-200: #e9d9c0;
+  --color-ink-100: #f7ecdc;
+  --color-ink-50: #fcf7f0;
+
+  --color-caramel: #d98c2b;
+  --color-caramel-light: #f0b45a;
+  --color-caramel-dark: #a85d12;
+  --color-cream: #ffe3b0;
+}

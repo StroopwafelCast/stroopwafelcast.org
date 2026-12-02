@@ -1,0 +1,43 @@
+---
+import { Image } from "astro:assets"
+import lockup from "../assets/lockup.png"
+
+const year = new Date().getFullYear()
+const repo = "https://github.com/StroopwafelCast/stroopwafelcast"
+---
+
+<footer class="mt-auto border-t border-ink-800 bg-ink-900">
+  <div class="wrap grid gap-8 py-12 sm:grid-cols-[2fr_1fr_1fr]">
+    <div>
+      <a href="/" aria-label="StroopwafelCast home">
+        <Image src={lockup} alt="StroopwafelCast" height={26} densities={[1, 2]} class="h-[26px] w-auto" />
+      </a>
+      <p class="mt-3 max-w-sm text-sm leading-relaxed text-ink-400">
+        A self-hosted media server for films, series, music, live TV and radio. Free software under the GPL.
+      </p>
+    </div>
+    <div>
+      <h3 class="text-sm font-semibold text-ink-100">Guide</h3>
+      <ul class="mt-3 space-y-2 text-sm text-ink-400">
+        <li><a href="/docs/install/" class="transition-colors hover:text-ink-100">Install</a></li>
+        <li><a href="/docs/updating/" class="transition-colors hover:text-ink-100">Updating</a></li>
+        <li><a href="/docs/libraries/" class="transition-colors hover:text-ink-100">Libraries and file names</a></li>
+        <li><a href="/changelog/" class="transition-colors hover:text-ink-100">Changelog</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="text-sm font-semibold text-ink-100">Source</h3>
+      <ul class="mt-3 space-y-2 text-sm text-ink-400">
+        <li><a href={repo} class="transition-colors hover:text-ink-100">GitHub</a></li>
+        <li><a href={`${repo}/issues`} class="transition-colors hover:text-ink-100">Issues</a></li>
+        <li><a href={`${repo}/releases`} class="transition-colors hover:text-ink-100">Releases</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-ink-800">
+    <div class="wrap flex flex-col gap-1 py-5 text-xs text-ink-500 sm:flex-row sm:justify-between">
+      <span>© {year} StroopwafelCast. Released under the GNU GPL v3 or later.</span>
+      <span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+    </div>
+  </div>
+</footer>

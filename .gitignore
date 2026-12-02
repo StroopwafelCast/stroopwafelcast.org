@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+# Made by scripts/sync-app.mjs from the app's repo
+src/content/docs/docs/
+src/generated/
+public/compose.yaml
+# The app, checked out by CI
+app/
+# Headless checks
+.shots/
+*.log

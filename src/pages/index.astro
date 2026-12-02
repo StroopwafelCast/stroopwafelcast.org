@@ -9,8 +9,8 @@ import PhoneFrame from "../components/PhoneFrame.astro"
 import app from "../generated/app.json"
 
 // Screenshots of a demo library, made by scripts/screenshots.sh in the app's repo. A missing one is left out.
-const files = import.meta.glob<{ default: ImageMetadata }>("../assets/screenshots/*.png", { eager: true })
-const shot = (name: string) => files[`../assets/screenshots/${name}.png`]?.default
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/screenshots/*.jpg", { eager: true })
+const shot = (name: string) => files[`../assets/screenshots/${name}.jpg`]?.default
 
 const latest = (await getCollection("releases"))
   .filter((r) => !r.data.prerelease)
@@ -32,19 +32,19 @@ const gallery = [
   },
   {
     name: "film",
-    path: "/items/sintel",
+    path: "/items/tears-of-steel",
     title: "Everything about a film",
     text: "Cast, extras and the collection it belongs to. Resume where you stopped, on any device.",
   },
   {
     name: "player",
-    path: "/play/sintel",
+    path: "/play/tears-of-steel",
     title: "Plays what a browser can't",
     text: "MKV, HEVC, DTS and Blu-ray subtitles are converted while you watch, at the size your connection carries. Skip intro, chapters and seek previews.",
   },
   {
     name: "series",
-    path: "/items/series",
+    path: "/items/bonanza",
     title: "Series by season",
     text: "Next up on Home, what's left per season, and the subtitles you picked stay on for the next episode.",
   },
@@ -56,7 +56,7 @@ const gallery = [
   },
   {
     name: "album",
-    path: "/music/albums",
+    path: "/music/albums/the-slip",
     title: "Your music",
     text: "Albums, artists with pictures and bios, playlists, and a player that keeps going while you browse. Phone apps play it too, with downloads.",
   },

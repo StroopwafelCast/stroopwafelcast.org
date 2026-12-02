@@ -214,6 +214,7 @@ function site(target, { file, ref, anchors, errors }) {
 // ---- README.md's "What it does" → [{ title, html, icon }] ---------------------------------------------------------
 
 const icons = [
+  [/import/i, "import"],
   [/film|series/i, "film-02"],
   [/plays/i, "play-circle"],
   [/dvd/i, "cd"],

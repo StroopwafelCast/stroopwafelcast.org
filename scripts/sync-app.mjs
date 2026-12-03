@@ -79,13 +79,15 @@ export function watchApp() {
     name: "stroopwafelcast-app-docs",
     hooks: {
       "astro:server:setup": ({ server, logger }) => {
-        const guide = join(appDir(), "docs/guide")
-        server.watcher.add(guide)
+        const app = appDir()
+        const guide = join(app, "docs/guide")
+        const watched = [guide, join(app, "README.md"), join(app, "compose.yaml")]
+        server.watcher.add(watched)
         server.watcher.on("all", (_event, path) => {
-          if (!path.startsWith(guide)) return
+          if (!watched.some((w) => path === w || path.startsWith(`${w}/`))) return
           try {
             syncApp()
-            logger.info(`Synced ${relative(guide, path)}` + (path.endsWith("README.md") ? " (restart for the sidebar)" : ""))
+            logger.info(`Synced ${relative(app, path)}` + (path === join(guide, "README.md") ? " (restart for the sidebar)" : ""))
           } catch (e) {
             logger.error(String(e.message ?? e))
           }

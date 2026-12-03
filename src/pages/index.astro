@@ -40,13 +40,22 @@ const gallery = [
     name: "player",
     path: "/play/tears-of-steel",
     title: "Plays what a browser can't",
-    text: "MKV, HEVC, DTS and Blu-ray subtitles are converted while you watch, at the size your connection carries. Skip intro, chapters and seek previews.",
+    text: "MKV, HEVC, DTS and Blu-ray subtitles are converted while you watch, at the size your connection carries. Chapters and seek previews.",
   },
   {
     name: "series",
     path: "/items/bonanza",
     title: "Series by season",
     text: "Next up on Home, what's left per season, and the subtitles you picked stay on for the next episode.",
+  },
+  {
+    name: "skip-intro",
+    path: "/play/bonanza-s02e03",
+    title: "Skip intro, then the next episode",
+    text: "Skip the opening titles with one button. At the end credits the next episode comes up, and starts by itself.",
+    // A second picture, in front of the first and lower: both buttons sit bottom right, so both stay in view.
+    also: { name: "up-next", alt: "Up next at the end of an episode, counting down to the next one" },
+    alt: "Skip intro over an episode's title card",
   },
   {
     name: "guide",
@@ -83,7 +92,7 @@ const tv = shot("tv-home")
           Your films, series, music, TV and radio. On your own server.
         </h1>
         <p class="mt-5 max-w-xl text-lg leading-relaxed text-ink-300">
-          StroopwafelCast plays your own media in the browser: on a computer, a phone (iPhone included) or the TV, with
+          StroopwafelCast plays your own media in the browser: on a computer, a phone or the TV, with
           posters and descriptions, converting what a browser can't play while you watch. Live TV, recordings and radio
           come along if you want them. One Docker container, free and open source.
         </p>
@@ -152,7 +161,18 @@ const tv = shot("tv-home")
           {gallery.map((g, i) => (
             <figure class="grid items-center gap-6 lg:grid-cols-12 lg:gap-12">
               <div class:list={["min-w-0 lg:col-span-8", i % 2 === 1 && "lg:order-2"]}>
-                <BrowserFrame src={shot(g.name)!} path={g.path} alt={`${g.title}: ${g.text}`} sizes="(min-width: 1024px) 760px, 100vw" />
+                {g.also && shot(g.also.name) ? (
+                  <div>
+                    <div class="ml-auto w-[86%]">
+                      <BrowserFrame src={shot(g.name)!} path={g.path} alt={g.alt ?? g.title} sizes="(min-width: 1024px) 660px, 86vw" />
+                    </div>
+                    <div class="relative -mt-[22%] w-[86%]">
+                      <BrowserFrame src={shot(g.also.name)!} path={g.path} alt={g.also.alt} sizes="(min-width: 1024px) 660px, 86vw" />
+                    </div>
+                  </div>
+                ) : (
+                  <BrowserFrame src={shot(g.name)!} path={g.path} alt={`${g.title}: ${g.text}`} sizes="(min-width: 1024px) 760px, 100vw" />
+                )}
               </div>
               <figcaption class="lg:col-span-4">
                 <h3 class="text-xl font-bold tracking-tight text-ink-50">{g.title}</h3>

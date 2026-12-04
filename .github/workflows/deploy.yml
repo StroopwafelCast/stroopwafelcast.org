@@ -2,21 +2,21 @@ name: Deploy
 
 # The site shows the guide of the app's latest release, so it's built again every day (a new release reaches it within
 # a day) and whenever this repo changes. Run it by hand (Actions → Deploy → Run workflow) right after a release.
+# A pull request only builds it: that's the check main's ruleset waits for before merging.
 on:
   push:
     branches: [main]
+  pull_request:
   schedule:
     - cron: "17 5 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('build-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -53,12 +53,17 @@ jobs:
           APP_DIR: app
           APP_REF: ${{ steps.app.outputs.ref }}
           GITHUB_TOKEN: ${{ github.token }}
-      - uses: actions/upload-pages-artifact@v5
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

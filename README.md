@@ -31,3 +31,6 @@ are drawn by the app's `scripts/render-logo.mjs`.
 Every push to `main` deploys, and so does a daily run (a new release reaches the site within a day). After a release,
 Actions → Deploy → **Run workflow** puts it on the site at once. GitHub turns scheduled runs off in a repository
 without commits for 60 days; Actions shows a button to turn them back on.
+
+Changes go to `main` by pull request: a ruleset refuses direct and force pushes and deleting `main`. A pull request
+only builds the site, and merges once that build passes, as a merge commit (squash and rebase are off).

@@ -16,7 +16,7 @@ The guide is written in the app's repo, in [`docs/guide/`](https://github.com/St
 so it changes together with the app. `scripts/sync-app.mjs` copies it in before every `dev` and `build`, together with
 `compose.yaml` (served at `/compose.yaml`) and the feature list from the app's README:
 
-- **Locally** it reads `../marquee` (set `APP_DIR` for another checkout), so edits to the guide show up while
+- **Locally** it reads `../stroopwafelcast` (set `APP_DIR` for another checkout), so edits to the guide show up while
   `npm run dev` runs.
 - **The deploy** checks the app out at its latest release, so the site shows the guide of the version people get. Set
   the repository variable `APP_REF` (Settings → Secrets and variables → Actions → Variables) to a branch or tag to

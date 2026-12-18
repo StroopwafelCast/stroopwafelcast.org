@@ -5,7 +5,7 @@
 //   docs/guide/README.md → the sidebar (its ## groups and their links)
 //   compose.yaml        → public/compose.yaml
 //   README.md           → src/generated/app.json (the "What it does" bullets, for the homepage)
-// The app is read from APP_DIR (default ../marquee, the local clone: previews guide edits before a release). CI checks
+// The app is read from APP_DIR (default ../stroopwafelcast, the local clone: previews guide edits before a release). CI checks
 // it out at the latest release tag and passes APP_DIR=app and APP_REF=<tag>.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join, posix, relative, resolve } from "node:path"
@@ -18,7 +18,7 @@ const pagesOut = join(root, "src/content/docs/docs")
 const generated = join(root, "src/generated")
 
 export function appDir() {
-  return resolve(root, process.env.APP_DIR ?? "../marquee")
+  return resolve(root, process.env.APP_DIR ?? "../stroopwafelcast")
 }
 
 /** Syncs everything; returns the Starlight sidebar. Throws on a broken guide link, so a build never ships one. */

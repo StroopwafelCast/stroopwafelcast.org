@@ -256,10 +256,13 @@ function readCompose(text) {
 // ---- README.md's "What it does" → [{ title, html, icon }] ---------------------------------------------------------
 
 const icons = [
+  [/out of the box/i, "package-open"],
   [/import/i, "import"],
-  [/film|series/i, "film-02"],
+  [/film|series|movie/i, "film-02"],
   [/plays/i, "play-circle"],
   [/dvd/i, "cd"],
+  [/blu-ray/i, "disc-3"],
+  [/phone/i, "smart-phone-01"],
   [/live tv/i, "tv-01"],
   [/radio/i, "radio-01"],
   [/music/i, "music-note-01"],

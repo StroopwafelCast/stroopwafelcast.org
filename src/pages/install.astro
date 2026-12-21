@@ -89,6 +89,16 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
           </div>
         ))}
         <div id="extra" class="space-y-4"></div>
+        <template id="extra-row">
+          <div>
+            <div class="row flex gap-2">
+              <input class="field" aria-label="Another folder" autocapitalize="off" autocorrect="off" spellcheck="false" />
+              <button type="button" aria-label="Remove this folder" title="Remove" class="flex size-11 shrink-0 items-center justify-center rounded-md text-ink-400 hover:bg-ink-800 hover:text-ink-50">
+                <Icon name="hugeicons:cancel-01" class="size-5" />
+              </button>
+            </div>
+          </div>
+        </template>
         <button id="add" type="button" class={`inline-flex items-center gap-1.5 py-1 text-sm ${link}`}>
           <Icon name="hugeicons:plus-sign" class="size-4" />Add a folder
         </button>
@@ -290,14 +300,16 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
   const extras = () => all<HTMLInputElement>("#extra input")
 
   function addFolder(value = "") {
-    const input = document.createElement("input")
-    input.className = "field"
+    const row = $<HTMLTemplateElement>("#extra-row").content.firstElementChild!.cloneNode(true) as HTMLElement
+    const input = row.querySelector("input")!
     input.value = value
-    input.spellcheck = false
-    input.autocapitalize = "off"
-    input.setAttribute("autocorrect", "off")
-    input.setAttribute("aria-label", "Another folder")
-    extra.append(input)
+    row.querySelector("button")!.addEventListener("click", () => {
+      const next = (row.nextElementSibling ?? row.previousElementSibling)?.querySelector("input") ?? $("#add")
+      row.remove()
+      history.replaceState(saved(), "")
+      next.focus()
+    })
+    extra.append(row)
     return input
   }
 
@@ -307,7 +319,7 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
   function restore(state: ReturnType<typeof saved>) {
     names.forEach((n, i) => (field(n).value = state.fields[i] ?? ""))
     extra.replaceChildren()
-    state.extras.forEach(addFolder)
+    state.extras.forEach((value) => addFolder(value))
   }
 
   /** Marks the wrong fields, with the reason under each; returns the first one. */
@@ -324,7 +336,7 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
       p.className = "error mt-1.5 text-sm font-normal text-[#f0907c]"
       p.id = `error-${input.name || extras().indexOf(input)}`
       p.textContent = error
-      input.after(p)
+      ;(input.closest(".row") ?? input).after(p)
       input.setAttribute("aria-invalid", "true")
       input.setAttribute("aria-describedby", p.id)
     }

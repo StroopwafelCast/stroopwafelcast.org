@@ -3,7 +3,7 @@
 //   docs/guide/*.md     → src/content/docs/docs/*.md (Starlight pages; title from the H1, description from the first
 //                         paragraph, links made to work on the site, GitHub alerts made Starlight asides)
 //   docs/guide/README.md → the sidebar (its ## groups and their links)
-//   compose.yaml        → public/compose.yaml
+//   compose.yaml        → public/compose.yaml, and its parts in src/generated/app.json (for the install wizard)
 //   README.md           → src/generated/app.json (the "What it does" bullets, for the homepage)
 // The app is read from APP_DIR (default ../stroopwafelcast, the local clone: previews guide edits before a release). CI checks
 // it out at the latest release tag and passes APP_DIR=app and APP_REF=<tag>.
@@ -16,6 +16,12 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const repo = "https://github.com/StroopwafelCast/stroopwafelcast"
 const pagesOut = join(root, "src/content/docs/docs")
 const generated = join(root, "src/generated")
+
+/** What the site puts above a guide page that the install wizard (src/pages/install.astro) also covers. */
+const wizardLinks = {
+  "install.md": "The [install wizard](/install/) asks a few questions and makes your `compose.yaml`. This page has the manual steps.",
+  "truenas.md": "The [install wizard](/install/#truenas) makes the YAML for your system. This page has the manual steps.",
+}
 
 export function appDir() {
   return resolve(root, process.env.APP_DIR ?? "../stroopwafelcast")
@@ -50,6 +56,7 @@ export function syncApp() {
       `editUrl: ${JSON.stringify(`${repo}/edit/main/docs/guide/${file}`)}`,
       "---",
       "",
+      ...(wizardLinks[file] ? [":::tip[Install wizard]", wizardLinks[file], ":::", ""] : []),
     ].join("\n")
     writeFileSync(join(pagesOut, file), frontmatter + converted)
   }
@@ -62,7 +69,8 @@ export function syncApp() {
 
   mkdirSync(generated, { recursive: true })
   const features = readFeatures(readFileSync(join(app, "README.md"), "utf8"))
-  writeFileSync(join(generated, "app.json"), JSON.stringify({ ref, features }, null, 2) + "\n")
+  const compose = readCompose(readFileSync(join(app, "compose.yaml"), "utf8"))
+  writeFileSync(join(generated, "app.json"), JSON.stringify({ ref, features, compose }, null, 2) + "\n")
 
   return [
     ...toc.map((g) => ({
@@ -211,6 +219,38 @@ function site(target, { file, ref, anchors, errors }) {
   }
   if (inRepo === "compose.yaml") return "/compose.yaml"
   return `${repo}/blob/${ref}/${inRepo}${hash ? `#${hash}` : ""}`
+}
+
+// ---- compose.yaml → the parts the install wizard puts together (src/lib/compose.ts) -------------------------------
+
+/** Throws when a part isn't found, so the wizard never makes a file that the app's own compose.yaml doesn't match. */
+function readCompose(text) {
+  const lines = text.split("\n")
+  const need = (value, what) => {
+    if (!value?.length) throw new Error(`compose.yaml has no ${what}: the install wizard needs it (readCompose).`)
+    return value
+  }
+  /** A commented-out block, uncommented: from the line that is `# <key>` to the end of its deeper comment lines. */
+  const block = (key) => {
+    const start = lines.indexOf(`    # ${key}`)
+    if (start < 0) return []
+    const rest = lines.slice(start + 1)
+    const end = rest.findIndex((l) => !l.startsWith("    #   "))
+    return [lines[start], ...rest.slice(0, end < 0 ? undefined : end)].map((l) => l.replace("    # ", "    "))
+  }
+  const mapping = (path) => new RegExp(`^\\s*#\\s+- (${path}:${path})$`, "m").exec(text)?.[1]
+
+  const start = lines.indexOf("services:")
+  const volumes = lines.indexOf("    volumes:")
+  need(start >= 0 && volumes > start && lines.includes("      - ./config:/config") && "ok", "services, volumes or ./config")
+  return {
+    service: lines.slice(start, volumes).filter((l) => l.trim() && !l.trim().startsWith("#")),
+    nvidia: need(block("deploy:"), "deploy: block"),
+    dri: need(mapping("/dev/dri"), "/dev/dri line"),
+    dvb: need(mapping("/dev/dvb"), "/dev/dvb line"),
+    usb: need(mapping("/dev/bus/usb"), "/dev/bus/usb line"),
+    usbRules: need(block("device_cgroup_rules:"), "device_cgroup_rules: block"),
+  }
 }
 
 // ---- README.md's "What it does" → [{ title, html, icon }] ---------------------------------------------------------

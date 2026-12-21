@@ -1,0 +1,481 @@
+---
+import { getCollection } from "astro:content"
+import { Icon } from "astro-icon/components"
+import Base from "../layouts/Base.astro"
+import CodeBlock from "../components/CodeBlock.astro"
+import Step from "../components/Step.astro"
+import SystemTiles from "../components/SystemTiles.astro"
+import Tile from "../components/Tile.astro"
+import app from "../generated/app.json"
+
+// The install wizard: one question at a time, then the steps for that system.
+// The address holds the answers, so Back, a reload and a shared link work: #linux/nvidia/none/done. The paths of
+// folders stay out of it (they are in history.state). The script at the end shows the screen that belongs to it.
+// Steps with `if` are only shown for those answers. Keep the steps true to the guide's Install, Windows, TrueNAS SCALE
+// and Video conversion pages.
+const latest = (await getCollection("releases"))
+  .filter((r) => !r.data.prerelease)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())[0]
+const installer = latest?.data.installer
+
+const gpus = [
+  { answer: "nvidia", title: "NVIDIA", text: "GeForce, RTX, Quadro", icon: "gpu" },
+  { answer: "intel", title: "Intel", text: "Built-in graphics or Arc", icon: "chip" },
+  { answer: "amd", title: "AMD", text: "Radeon, or Ryzen with Radeon graphics", icon: "microchip" },
+  { answer: "none", title: "None, or not sure", label: "No graphics", text: "The processor does the work. You can change this later.", icon: "cpu" },
+]
+const sticks = [
+  { answer: "none", title: "No", label: "No stick", text: "Internet TV and radio work without one", icon: "cancel-01" },
+  { answer: "tv", title: "TV tuner", text: "DVB-T/T2/C, for example Hauppauge WinTV", icon: "tv-01" },
+  { answer: "radio", title: "Radio stick", text: "RTL-SDR, for FM and DAB+", icon: "radio-01" },
+  { answer: "tv+radio", title: "Both", label: "TV and radio stick", icon: "usb" },
+]
+const folders = [
+  { name: "films", label: "Films" },
+  { name: "series", label: "Series" },
+  { name: "music", label: "Music" },
+]
+const link = "font-medium text-caramel-light hover:underline"
+const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:text-4xl"
+---
+
+<Base title="Install" description="Answer a few questions and get the exact steps to install StroopwafelCast on Windows, TrueNAS SCALE, Linux or another computer with Docker.">
+  <div id="wizard" class="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 lg:py-16" data-compose={JSON.stringify(app.compose)}>
+    <!-- Where you are: a bar, and the answers so far (each goes back to its question) -->
+    <div id="progress" class="mb-8" hidden>
+      <div class="h-1 overflow-hidden rounded-full bg-ink-800"><div id="bar" class="h-full rounded-full bg-caramel"></div></div>
+      <nav class="mt-4 flex flex-wrap items-center gap-2 text-sm" aria-label="Your answers">
+        <a id="back" href="#" class="mr-1 inline-flex items-center gap-1 py-1.5 font-semibold text-ink-200 hover:text-ink-50">
+          <Icon name="hugeicons:arrow-left-01" class="size-4" />Back
+        </a>
+        <span id="crumbs" class="contents"></span>
+      </nav>
+    </div>
+
+    <section data-screen="system">
+      <h1 tabindex="-1" class={heading}>Where do you want to install it?</h1>
+      <p class="mt-3 text-ink-400">Choose the computer that has your media and stays on.</p>
+      <div class="mt-8"><SystemTiles /></div>
+      <p class="mt-5 text-sm leading-relaxed text-ink-400">
+        It needs an Intel or AMD processor. A Raspberry Pi or a Mac with Apple Silicon does not work yet.
+      </p>
+      <noscript>
+        <p class="mt-5 text-ink-200">The wizard needs JavaScript. <a href="/docs/install/" class={link}>The install guide</a> has the same steps.</p>
+      </noscript>
+    </section>
+
+    <section data-screen="gpu" hidden>
+      <h1 tabindex="-1" class={heading}>Which graphics does it have?</h1>
+      <p class="mt-3 text-ink-400">Graphics convert video that your browser cannot play, much faster than the processor.</p>
+      <div class="mt-8 grid gap-3 sm:grid-cols-2">{gpus.map((g) => <Tile href="#" {...g} />)}</div>
+    </section>
+
+    <section data-screen="sticks" hidden>
+      <h1 tabindex="-1" class={heading}>Do you have a TV or radio stick?</h1>
+      <p class="mt-3 text-ink-400">A USB stick in this computer, for TV or radio from an antenna.</p>
+      <div class="mt-8 grid gap-3 sm:grid-cols-2">{sticks.map((s) => <Tile href="#" {...s} />)}</div>
+    </section>
+
+    <section data-screen="folders" hidden>
+      <h1 tabindex="-1" class={heading}>Where is your media?</h1>
+      <p class="mt-3 text-ink-400">
+        The full path on that computer. Leave out what you do not have. StroopwafelCast only reads these folders.
+      </p>
+      <form id="folders" class="mt-8 space-y-4" novalidate autocomplete="off">
+        {folders.map((f) => (
+          <div>
+            <label for={`folder-${f.name}`} class="mb-1.5 block text-sm font-semibold text-ink-100">{f.label}</label>
+            <input id={`folder-${f.name}`} name={f.name} class="field" autocapitalize="off" autocorrect="off" spellcheck="false" />
+          </div>
+        ))}
+        <div id="extra" class="space-y-4"></div>
+        <button id="add" type="button" class={`inline-flex items-center gap-1.5 py-1 text-sm ${link}`}>
+          <Icon name="hugeicons:plus-sign" class="size-4" />Add a folder
+        </button>
+
+        <div class="border-t border-ink-800 pt-5" data-if="truenas">
+          <label for="config" class="mb-1.5 block text-sm font-semibold text-ink-100">Dataset for StroopwafelCast's own data</label>
+          <input id="config" name="config" class="field" placeholder="/mnt/tank/apps/stroopwafelcast" autocapitalize="off" autocorrect="off" spellcheck="false" />
+        </div>
+
+        <details class="border-t border-ink-800 pt-4" data-if="linux docker">
+          <summary class="cursor-pointer text-sm font-semibold text-ink-300">User and group</summary>
+          <p class="prose-inline mt-3 text-sm leading-relaxed text-ink-400">
+            StroopwafelCast runs as this user, which must be able to read your media. 1000 is the first user on most
+            Linux systems. The command <code>id</code> shows your numbers.
+          </p>
+          <div class="mt-3 grid max-w-xs grid-cols-2 gap-3">
+            <label class="text-sm font-semibold text-ink-100">User<input name="uid" value="1000" inputmode="numeric" class="field mt-1.5" /></label>
+            <label class="text-sm font-semibold text-ink-100">Group<input name="gid" value="1000" inputmode="numeric" class="field mt-1.5" /></label>
+          </div>
+        </details>
+
+        <button type="submit" class="btn btn-primary">
+          Show the steps
+          <Icon name="hugeicons:arrow-right-01" class="size-4" />
+        </button>
+      </form>
+    </section>
+
+    <section data-screen="windows" hidden>
+      <h1 tabindex="-1" class={heading}>Install on Windows</h1>
+      <ol class="mt-8 space-y-9">
+        <Step title="Download the installer">
+          <a href={installer ?? "https://github.com/StroopwafelCast/stroopwafelcast/releases/latest"} class="btn btn-primary">
+            <Icon name="hugeicons:download-01" class="size-5" />
+            Download for Windows
+          </a>
+          {installer && <p class="text-sm text-ink-400">Version {latest.id}, 64-bit</p>}
+        </Step>
+        <Step title="Run it">
+          <p>
+            If Windows says "Windows protected your PC", choose <strong>More info</strong> → <strong>Run anyway</strong>.
+            Windows says this because the installer is not signed.
+          </p>
+        </Step>
+        <Step title="Create your account and add your media">
+          <p>
+            The installer opens <a href="http://localhost:8097" class={link}>http://localhost:8097</a>. Choose your
+            folders there, for example <code>D:\Films</code>. For a NAS, use the address of the share
+            (<code>\\nas\films</code>), not a drive letter.
+          </p>
+        </Step>
+        <Step title="Open it on your other devices">
+          <p>
+            Go to <code>http://&lt;name or address of this computer&gt;:8097</code>. If that does not work, set the
+            network to <strong>Private</strong> in Settings → Network &amp; internet.
+          </p>
+        </Step>
+      </ol>
+      <p class="mt-10 border-t border-ink-800 pt-6 text-ink-400">
+        More: <a href="/docs/windows/" class={link}>Windows</a> · <a href="/docs/updating/" class={link}>Updating</a> ·
+        <a href="/docs/libraries/" class={link}>File names</a> · <a href="/docs/away-from-home/" class={link}>Away from home</a>
+      </p>
+    </section>
+
+    <section data-screen="done" hidden>
+      <h1 tabindex="-1" class={heading}>
+        <span data-if="linux">Install on Linux</span><span data-if="truenas">Install on TrueNAS SCALE</span><span data-if="docker">Install with Docker</span>
+      </h1>
+      <ol class="mt-8 space-y-9">
+        <Step title="Install Docker" if="linux">
+          <p>Skip this step if you have it.</p>
+          <CodeBlock code="curl -fsSL https://get.docker.com | sh" />
+          <p class="text-sm text-ink-400">
+            For Arch, openSUSE and others, see <a href="https://docs.docker.com/engine/install/" class={link}>Docker's own steps</a>.
+          </p>
+        </Step>
+        <Step title="Install Docker" if="docker">
+          <p>
+            Skip this step if you have it. On a Mac, install
+            <a href="https://docs.docker.com/desktop/setup/install/mac-install/" class={link}>Docker Desktop</a>. On a
+            NAS, install the Docker app of the manufacturer.
+          </p>
+        </Step>
+        <Step title="Prepare the NVIDIA card" if="linux+nvidia docker+nvidia">
+          <p>
+            Install the NVIDIA driver and the
+            <a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html" class={link}>NVIDIA Container Toolkit</a>.
+            Without them, the container does not start.
+          </p>
+        </Step>
+        <Step title="Prepare the stick" if="linux+tv linux+radio">
+          <p data-if="tv">
+            <strong>TV tuner:</strong> many sticks need firmware on this computer. The package <code>linux-firmware</code>
+            usually has it.
+          </p>
+          <div class="space-y-3" data-if="radio">
+            <p><strong>Radio stick:</strong> install <code>rtl-sdr</code>. This is the command for Debian and Ubuntu:</p>
+            <CodeBlock code="sudo apt install rtl-sdr" />
+          </div>
+        </Step>
+
+        <Step title="Prepare the graphics" if="truenas+nvidia truenas+intel truenas+amd">
+          <p data-if="nvidia">
+            Go to Apps → Configuration → Settings, select <strong>Install NVIDIA Drivers</strong> and save.
+          </p>
+          <p>Make sure that the graphics are not reserved for VMs: System → Advanced → Isolated GPU Devices.</p>
+        </Step>
+        <Step title="Prepare the datasets" if="truenas">
+          <p>
+            Make the dataset <code data-fill="config"></code>. Make sure that the user <code>apps</code> (568) can read
+            your media.
+          </p>
+        </Step>
+        <Step title="Install the app" if="truenas">
+          <p>
+            Go to Apps → Discover Apps → ⋮ → <strong>Install via YAML</strong>. Use the name <code>stroopwafelcast</code>
+            and paste this:
+          </p>
+          <CodeBlock id="yaml-truenas" label="YAML" code="" plain />
+          <p class="text-sm text-ink-400" data-if="nvidia">
+            If the log of the app says "No NVIDIA encoder", add <code>runtime: nvidia</code> to the service.
+          </p>
+        </Step>
+
+        <Step title="Start StroopwafelCast" if="linux">
+          <p>
+            Paste this in a terminal on that computer. It makes <code>~/stroopwafelcast/compose.yaml</code> (and replaces
+            one that is there), then starts StroopwafelCast.
+          </p>
+          <CodeBlock id="command" code="" plain />
+          <p class="text-sm text-ink-400">
+            Or <a class={link} data-download href="#" download="compose.yaml">download compose.yaml</a> and run
+            <code>sudo docker compose up -d</code> in its folder.
+          </p>
+        </Step>
+        <Step title="Start StroopwafelCast" if="docker">
+          <p>
+            <a class={link} data-download href="#" download="compose.yaml">Download compose.yaml</a> into a new folder. Then
+            run this in that folder:
+          </p>
+          <CodeBlock code="docker compose up -d" />
+          <p>If your NAS has an app for Docker projects, you can paste the file there:</p>
+          <CodeBlock id="yaml-docker" label="compose.yaml" code="" plain />
+        </Step>
+
+        <Step title="Create your account">
+          <p>
+            Open <code>http://&lt;address of that computer&gt;:8097</code>. The first account is the administrator.
+          </p>
+        </Step>
+        <Step title="Add your media">
+          <div id="mounts" class="space-y-3">
+            <p>Choose these folders in StroopwafelCast:</p>
+            <dl id="mount-list" class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2"></dl>
+          </div>
+          <p id="no-mounts">You did not enter a folder. Add one under <code>volumes:</code> later, or go back.</p>
+        </Step>
+      </ol>
+      <p class="mt-8 text-sm leading-relaxed text-ink-400" data-if="amd">
+        Nobody has tested AMD graphics yet. If videos do not play, choose <strong>Processor</strong> in Administration →
+        System → Status.
+      </p>
+      <p class="mt-10 border-t border-ink-800 pt-6 text-ink-400">
+        More: <a href="/docs/updating/" class={link}>Updating</a> · <a href="/docs/libraries/" class={link}>File names</a> ·
+        <a href="/docs/video-conversion/" class={link}>Video conversion</a> ·
+        <a href="/docs/away-from-home/" class={link}>Away from home</a> · <a href="/docs/install/" class={link}>Manual steps</a>
+      </p>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { cleanPath, composeYaml, mountFor, pathError, type Answers, type Folder } from "../lib/compose"
+
+  const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!
+  const all = <T extends HTMLElement>(selector: string) => [...document.querySelectorAll<T>(selector)]
+  const wizard = $("#wizard")
+  const form = $<HTMLFormElement>("#folders")
+  const extra = $("#extra")
+  const parts = JSON.parse(wizard.dataset.compose!)
+
+  // The questions of each system, in order. Windows needs none: its installer asks.
+  const questions: Record<string, string[]> = {
+    windows: [],
+    truenas: ["gpu", "folders"],
+    linux: ["gpu", "sticks", "folders"],
+    docker: ["gpu", "folders"],
+  }
+  const labels: Record<string, string> = { films: "Films", series: "Series", music: "Music" }
+  const examples: Record<string, string[]> = {
+    truenas: ["/mnt/tank/media/Films", "/mnt/tank/media/Series", "/mnt/tank/media/Music"],
+    linux: ["/home/you/Videos/Films", "/home/you/Videos/Series", "/home/you/Music"],
+    docker: ["/path/to/films", "/path/to/series", "/path/to/music"],
+  }
+
+  // ---- The folders form --------------------------------------------------------------------------------------------
+
+  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement
+  const extras = () => all<HTMLInputElement>("#extra input")
+
+  function addFolder(value = "") {
+    const input = document.createElement("input")
+    input.className = "field"
+    input.value = value
+    input.spellcheck = false
+    input.autocapitalize = "off"
+    input.setAttribute("autocorrect", "off")
+    input.setAttribute("aria-label", "Another folder")
+    extra.append(input)
+    return input
+  }
+
+  const names = ["films", "series", "music", "config", "uid", "gid"]
+  const saved = () => ({ fields: names.map((n) => field(n).value), extras: extras().map((i) => i.value) })
+
+  function restore(state: ReturnType<typeof saved>) {
+    names.forEach((n, i) => (field(n).value = state.fields[i] ?? ""))
+    extra.replaceChildren()
+    state.extras.forEach(addFolder)
+  }
+
+  /** Marks the wrong fields, with the reason under each; returns the first one. */
+  function check(system: string) {
+    form.querySelectorAll(".error").forEach((e) => e.remove())
+    let first: HTMLInputElement | undefined
+    for (const input of [...form.querySelectorAll("input")]) {
+      const error = fieldError(input, system)
+      input.removeAttribute("aria-invalid")
+      input.removeAttribute("aria-describedby")
+      if (!error) continue
+      first ??= input
+      const p = document.createElement("p")
+      p.className = "error mt-1.5 text-sm font-normal text-[#f0907c]"
+      p.id = `error-${input.name || extras().indexOf(input)}`
+      p.textContent = error
+      input.after(p)
+      input.setAttribute("aria-invalid", "true")
+      input.setAttribute("aria-describedby", p.id)
+    }
+    return first
+  }
+
+  function fieldError(input: HTMLInputElement, system: string) {
+    if (input.name === "uid" || input.name === "gid")
+      return system === "truenas" || /^\d+$/.test(input.value.trim()) ? null : "Enter a number."
+    if (input.name === "config" && system !== "truenas") return null
+    const path = cleanPath(input.value)
+    if (!path) return input.name === "config" ? "Enter a dataset." : null
+    return pathError(path)
+  }
+
+  function answers(system: string, gpu: string, stick: string): Answers {
+    const folders: Folder[] = []
+    for (const name of ["films", "series", "music"]) {
+      const path = cleanPath(field(name).value)
+      if (path) folders.push({ path, mount: `/media/${name}` })
+    }
+    const taken = ["/media/films", "/media/series", "/media/music"]
+    for (const input of extras()) {
+      const path = cleanPath(input.value)
+      if (!path) continue
+      const mount = mountFor(path, taken)
+      taken.push(mount)
+      folders.push({ path, mount })
+    }
+    const truenas = system === "truenas"
+    return {
+      gpu: gpu as Answers["gpu"],
+      tv: stick.includes("tv"),
+      radio: stick.includes("radio"),
+      config: truenas ? cleanPath(field("config").value) : "./config",
+      folders,
+      uid: truenas ? "568" : field("uid").value.trim(),
+      gid: truenas ? "568" : field("gid").value.trim(),
+    }
+  }
+
+  // ---- The address → a screen --------------------------------------------------------------------------------------
+
+  const tilesOf = (screen: string) => all<HTMLAnchorElement>(`[data-screen="${screen}"] [data-answer]`)
+  const hash = (tokens: string[]) => "#" + tokens.join("/")
+
+  /** The answers in the address, up to the first one that doesn't fit its question. */
+  function read() {
+    const tokens = location.hash.slice(1).split("/").filter(Boolean)
+    const system = tokens[0]
+    if (!system || !Object.hasOwn(questions, system)) return { tokens: [], screens: ["system"] }
+    const screens = ["system", ...questions[system]]
+    const good = [system]
+    for (const [i, screen] of questions[system].entries()) {
+      const token = tokens[i + 1]
+      const fits = screen === "folders" ? token === "done" && !check(system) : tilesOf(screen).some((t) => t.dataset.answer === token)
+      if (!fits) break
+      good.push(token)
+    }
+    return { tokens: good, screens }
+  }
+
+  let shown = ""
+
+  function render(moved: boolean) {
+    const { tokens, screens } = read()
+    if (hash(tokens) !== (location.hash || "#")) history.replaceState(null, "", tokens.length ? hash(tokens) : location.pathname)
+    history.replaceState(saved(), "")
+    shown = location.hash
+
+    const [system = ""] = tokens
+    const screen = screens[tokens.length] ?? (system === "windows" ? "windows" : "done")
+    all("[data-screen]").forEach((s) => (s.hidden = s.dataset.screen !== screen))
+
+    // Parts for some answers only: `linux+tv linux+radio` is "Linux with a TV stick, or Linux with a radio stick".
+    const facts = new Set(tokens.flatMap((t) => t.split("+")))
+    all("[data-if]").forEach((e) => (e.hidden = !e.dataset.if!.split(" ").some((c) => c.split("+").every((f) => facts.has(f)))))
+
+    // Each answer is a link to the next question.
+    if (screen !== "system") tilesOf(screen).forEach((t) => (t.href = hash([...tokens, t.dataset.answer!])))
+    if (system in examples) examples[system].forEach((path, i) => (field(names[i]).placeholder = path))
+
+    $("#progress").hidden = !tokens.length
+    $("#bar").style.width = `${(100 * tokens.length) / screens.length}%`
+    $<HTMLAnchorElement>("#back").href = hash(tokens.slice(0, -1))
+    $("#crumbs").replaceChildren(...tokens.map((token, i) => {
+      const a = document.createElement("a")
+      a.href = hash(tokens.slice(0, i))
+      a.className = "rounded-full border border-ink-700 px-3 py-1.5 leading-none text-ink-300 hover:border-ink-300 hover:text-ink-50"
+      a.textContent = tilesOf(screens[i]).find((t) => t.dataset.answer === token)?.dataset.label ?? "Folders"
+      return a
+    }))
+
+    if (screen === "done") showResult(answers(system, tokens[1], system === "linux" ? tokens[2] : "none"))
+    if (moved) {
+      scrollTo({ top: 0, behavior: "instant" })
+      $(`[data-screen="${screen}"] h1`).focus({ preventScroll: true })
+    }
+  }
+
+  let file = ""
+
+  function showResult(a: Answers) {
+    const yaml = composeYaml(parts, a)
+    $("#yaml-truenas").textContent = $("#yaml-docker").textContent = yaml
+    $("#command").textContent = [
+      "mkdir -p ~/stroopwafelcast && cd ~/stroopwafelcast && cat > compose.yaml <<'EOF'",
+      yaml + "EOF",
+      "sudo docker compose up -d",
+    ].join("\n")
+    all("[data-fill=config]").forEach((e) => (e.textContent = a.config))
+
+    URL.revokeObjectURL(file)
+    file = URL.createObjectURL(new Blob([yaml], { type: "application/yaml" }))
+    all<HTMLAnchorElement>("[data-download]").forEach((d) => (d.href = file))
+
+    $("#mounts").hidden = !a.folders.length
+    $("#no-mounts").hidden = !!a.folders.length
+    $("#mount-list").replaceChildren(...a.folders.flatMap((f) => {
+      const dt = document.createElement("dt")
+      const dd = document.createElement("dd")
+      const code = document.createElement("code")
+      dt.className = "min-w-0 break-words"
+      dt.textContent = labels[f.mount.slice("/media/".length)] ?? f.path.split("/").pop()!
+      code.textContent = f.mount
+      dd.append(code)
+      return [dt, dd]
+    }))
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault()
+    const { tokens } = read()
+    const wrong = check(tokens[0])
+    if (wrong) {
+      const details = wrong.closest("details")
+      if (details) details.open = true
+      wrong.focus()
+      return
+    }
+    history.replaceState(saved(), "")
+    history.pushState(saved(), "", hash([...tokens.slice(0, questions[tokens[0]].length), "done"]))
+    render(true)
+  })
+  $("#add").addEventListener("click", () => addFolder().focus())
+  // The typed paths stay in the form while you go back and forth; history.state keeps them for a reload.
+  form.addEventListener("input", () => history.replaceState(saved(), ""))
+  for (const event of ["popstate", "hashchange"])
+    addEventListener(event, () => {
+      if (location.hash !== shown) render(true)
+    })
+  if (history.state?.fields) restore(history.state)
+  render(false)
+</script>

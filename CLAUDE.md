@@ -9,6 +9,9 @@ README.md has the commands and where the content comes from.
 - **The guide isn't written here.** `src/content/docs/docs/`, `public/compose.yaml` and `src/generated/` are made by
   `scripts/sync-app.mjs` from the app's `docs/guide/`, `compose.yaml` and README (gitignored): change those in the app's
   repo. The sidebar is `docs/guide/README.md` there; the homepage's features are README's "What it does".
+- **The install wizard** (`src/pages/install.astro`, `src/lib/compose.ts`) has the same steps as the guide's Install,
+  Windows, TrueNAS SCALE and Video conversion pages. Keep them equal. Its compose blocks come from the app's
+  `compose.yaml` (`readCompose` in the sync), which stops the build when one is missing.
 - Here: the homepage (`src/pages/index.astro`, its components and `src/styles/global.css`), the changelog page, the
   Starlight theme (`src/styles/starlight.css`), the sync and the deploy. Both stylesheets share `src/styles/theme.css`,
   the logo's colours.

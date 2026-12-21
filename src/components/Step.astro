@@ -1,0 +1,37 @@
+---
+// One numbered step in a result of the install wizard. `if`: only shown for these answers (see install.astro).
+interface Props {
+  title: string
+  if?: string
+}
+
+const { title, if: when } = Astro.props
+---
+
+<li class="step relative pl-12" data-if={when}>
+  <h2 class="pt-1 text-lg font-semibold text-ink-50">{title}</h2>
+  <div class="prose-inline mt-2 space-y-3 leading-relaxed text-ink-300">
+    <slot />
+  </div>
+</li>
+
+<style>
+  .step {
+    counter-increment: step;
+  }
+  .step::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    display: flex;
+    width: 2rem;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: rgb(168 93 18 / 0.25);
+    color: var(--color-caramel-light);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+</style>

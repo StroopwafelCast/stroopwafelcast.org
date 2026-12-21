@@ -12,7 +12,7 @@ export default defineConfig({
   site,
   // Keeps the space between text and inline links that wrap onto their own line.
   compressHTML: false,
-  redirects: { "/install": "/docs/install/", "/docs": "/docs/install/" },
+  redirects: { "/docs": "/docs/install/" },
   integrations: [
     starlight({
       title: "StroopwafelCast",

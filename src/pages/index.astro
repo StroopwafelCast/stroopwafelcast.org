@@ -7,6 +7,7 @@ import SystemTiles from "../components/SystemTiles.astro"
 import BrowserFrame from "../components/BrowserFrame.astro"
 import PhoneFrame from "../components/PhoneFrame.astro"
 import app from "../generated/app.json"
+import storeBadge from "../assets/microsoft-store.svg"
 
 // Screenshots of a demo library, made by scripts/screenshots.sh in the app's repo. A missing one is left out.
 const files = import.meta.glob<{ default: ImageMetadata }>("../assets/screenshots/*.jpg", { eager: true })
@@ -65,7 +66,7 @@ const gallery = [
 ].filter((g) => shot(g.name))
 
 const hero = shot("home")
-const phone = shot("phone-film") ?? shot("phone-home")
+const phone = shot("phone-app")
 const tv = shot("tv-home")
 ---
 
@@ -191,12 +192,19 @@ const tv = shot("tv-home")
         <p class="eyebrow">Every screen</p>
         <h2 class="mt-2 max-w-2xl text-3xl font-bold tracking-tight text-ink-50">On your phone, and on the TV</h2>
         <p class="mt-3 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-400">
-          Phones get a layout of their own, iPhones included. On the TV a 10-foot layout works with a controller or a remote,
-          and you sign it in by scanning a code with your phone.
-          <a href="/docs/on-the-tv/" class="font-medium text-caramel-light hover:underline">On the TV</a>
+          Apps for iPhone and Android are coming soon, with downloads to watch offline. Until then, open StroopwafelCast in
+          the browser of your phone. For the TV, there is an Xbox app, and a layout for a controller or a remote in any
+          browser. <a href="/docs/on-the-tv/" class="font-medium text-caramel-light hover:underline">On the TV</a>
         </p>
+        <!-- The app stores' badges; the App Store and Google Play come here when the phone apps are out. -->
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <!-- The Store page, not Microsoft's direct link: that downloads a Windows installer, and the app is for Xbox only. -->
+          <a href="https://apps.microsoft.com/detail/9PP75K0WPTL7" class="rounded-md">
+            <img src={storeBadge.src} width="161" height="44" loading="lazy" alt="Download the Xbox app from the Microsoft Store" />
+          </a>
+        </div>
         <div class="mt-12 grid items-center gap-10 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-16">
-          {phone && <PhoneFrame src={phone} alt="StroopwafelCast on an iPhone" />}
+          {phone && <PhoneFrame src={phone} alt="The StroopwafelCast app on a phone" />}
           {tv && (
             <div class="min-w-0 rounded-2xl border border-ink-700 bg-ink-850 p-3 shadow-[0_32px_64px_-24px_rgb(0_0_0/0.7)]">
               <BrowserFrame src={tv} path="/" alt="StroopwafelCast's TV layout, used with a controller" sizes="(min-width: 1024px) 800px, 100vw" />

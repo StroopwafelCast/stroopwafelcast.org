@@ -27,7 +27,7 @@ The install wizard (`src/pages/install.astro`) is written here. It has the same 
 Windows, TrueNAS SCALE and Video conversion: when those change, change the wizard too.
 
 The changelog is the app's GitHub releases, fetched at build time. The screenshots in `src/assets/screenshots/` are
-made with `scripts/screenshots.sh` in the app's repo, from a demo library. The logo, favicon and link preview picture
+made with `scripts/screenshots.sh` in the app's repo, from a demo library. `phone-app.jpg` is the phone app in an emulator, on the demo server. The logo, favicon and link preview picture
 are drawn by the app's `scripts/render-logo.mjs`.
 
 ## Deploying

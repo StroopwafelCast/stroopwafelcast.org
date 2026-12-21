@@ -6,7 +6,6 @@ import Base from "../layouts/Base.astro"
 import SystemTiles from "../components/SystemTiles.astro"
 import BrowserFrame from "../components/BrowserFrame.astro"
 import PhoneFrame from "../components/PhoneFrame.astro"
-import Stick from "../components/Stick.astro"
 import app from "../generated/app.json"
 import storeBadge from "../assets/microsoft-store.svg"
 
@@ -63,20 +62,22 @@ const gallery = [
 const hero = shot("home")
 const phone = shot("phone-app")
 const tv = shot("tv-home")
-const guide = shot("guide")
+const live = shot("live")
 
-const sticks = [
+const antenna = [
   {
-    kind: "tv" as const,
-    title: "A TV tuner, like Hauppauge's WinTV",
-    text: "Free channels from an antenna or the cable (DVB-T, T2 and C), with the guide from the broadcast. With two tuners, you watch one channel while you record another.",
-    alt: "A USB stick for TV with an antenna",
+    src: shot("guide"),
+    path: "/live-tv?view=guide",
+    title: "A guide that records",
+    text: "Click a programme to record it, or every episode of its series. A USB tuner such as a Hauppauge WinTV brings the free channels in your area.",
+    alt: "The TV guide of StroopwafelCast, with channels and programmes",
   },
   {
-    kind: "radio" as const,
-    title: "An RTL-SDR stick",
-    text: "FM and DAB+ radio with a low-cost USB stick. The setup helps you place the antenna. The stick can also be on a Raspberry Pi near the window.",
-    alt: "A USB stick for radio with an antenna",
+    src: shot("radio"),
+    path: "/radio",
+    title: "FM and DAB+ radio",
+    text: "A low-cost RTL-SDR tuner finds the stations near you, with their logos and the song that plays now.",
+    alt: "Radio stations in StroopwafelCast, with one that plays",
   },
 ]
 ---
@@ -190,7 +191,7 @@ const sticks = [
           In the screenshots: Tears of Steel, Sintel, Big Buck Bunny and Blender Studio's other open films (CC BY, Blender
           Foundation); public-domain films and shows, Bonanza among them; albums by Nine Inch Nails, Kimiko Ishizaka, Brad
           Sucks and Jonathan Coulton, released under Creative Commons licenses. Posters, pictures and descriptions come
-          from TMDB, MusicBrainz, Wikipedia and Deezer. The TV channels are made up.
+          from TMDB, MusicBrainz, Wikipedia and Deezer.
         </p>
       </div>
     </section>
@@ -202,36 +203,28 @@ const sticks = [
       <p class="eyebrow">Live TV and radio</p>
       <h2 class="mt-2 max-w-2xl text-3xl font-bold tracking-tight text-ink-50">TV and radio from your own antenna</h2>
       <p class="mt-3 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-400">
-        Put a USB stick in your Linux server, and watch and listen on every screen in the house. No stick? Internet
-        channels and stations work without one.
-        <a href="/docs/tv-and-radio-sticks/" class="whitespace-nowrap font-medium text-caramel-light hover:underline">TV and radio sticks</a>
+        Put a <a href="/docs/tv-and-radio-sticks/" class="font-medium text-caramel-light hover:underline">USB tuner</a> in
+        your Linux server, or use internet channels and stations.
       </p>
-      <div class="mt-10 grid gap-5 md:grid-cols-2">
-        {sticks.map((s) => (
-          <div class="overflow-hidden rounded-xl border border-ink-800 bg-ink-900">
-            <div class="border-b border-ink-800 bg-ink-950 px-6 py-5"><Stick kind={s.kind} alt={s.alt} /></div>
-            <div class="p-6">
-              <h3 class="text-xl font-bold tracking-tight text-ink-50">{s.title}</h3>
-              <p class="mt-2 leading-relaxed text-ink-400">{s.text}</p>
-            </div>
-          </div>
+      {live && (
+        <div class="mt-10">
+          <BrowserFrame src={live} path="/live" alt="A live channel in StroopwafelCast, with the list of channels next to the picture" sizes="(min-width: 1200px) 1150px, 100vw" />
+        </div>
+      )}
+      <div class="mt-10 grid gap-10 md:grid-cols-2 md:gap-8">
+        {antenna.map((a) => a.src && (
+          <figure class="min-w-0">
+            <BrowserFrame src={a.src} path={a.path} alt={a.alt} sizes="(min-width: 768px) 560px, 100vw" />
+            <figcaption class="mt-5">
+              <h3 class="text-xl font-bold tracking-tight text-ink-50">{a.title}</h3>
+              <p class="mt-2 leading-relaxed text-ink-400">{a.text}</p>
+            </figcaption>
+          </figure>
         ))}
       </div>
-      {guide && (
-        <figure class="mt-16 grid items-center gap-6 lg:grid-cols-12 lg:gap-12">
-          <div class="min-w-0 lg:col-span-8">
-            <BrowserFrame src={guide} path="/live-tv?view=guide" alt="The TV guide of StroopwafelCast, with channels and programmes" sizes="(min-width: 1024px) 760px, 100vw" />
-          </div>
-          <figcaption class="lg:col-span-4">
-            <h3 class="text-xl font-bold tracking-tight text-ink-50">Record it from the guide</h3>
-            <p class="mt-2 text-[1.0625rem] leading-relaxed text-ink-400">
-              Click a programme to record it, or every episode of its series. Channels from an antenna, a playlist or an IPTV
-              subscription are in one guide.
-            </p>
-            <a href="/docs/recording/" class="mt-3 inline-block font-medium text-caramel-light hover:underline">Recording TV</a>
-          </figcaption>
-        </figure>
-      )}
+      <p class="mt-14 max-w-3xl text-xs leading-relaxed text-ink-500">
+        The channels and stations are made up. Pictures of the rocket launch: NASA, which does not endorse StroopwafelCast.
+      </p>
     </div>
   </section>
 

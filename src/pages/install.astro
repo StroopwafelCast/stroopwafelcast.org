@@ -136,8 +136,8 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
         <Step title="Create your account and add your media">
           <p>
             The installer opens <a href="http://localhost:8097" class={link}>http://localhost:8097</a>. Choose your
-            folders there, for example <code>D:\Films</code>. For a NAS, use the address of the share
-            (<code>\\nas\films</code>), not a drive letter.
+            folders there, for example <code>D:\Movies</code>. For a NAS, use the address of the share
+            (<code>\\nas\movies</code>), not a drive letter.
           </p>
         </Step>
         <Step title="Open it on your other devices">
@@ -278,9 +278,9 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
     docker: ["gpu", "folders"],
   }
   const examples: Record<string, string[]> = {
-    truenas: ["/mnt/tank/media/Films", "/mnt/tank/media/Series", "/mnt/tank/media/Music"],
-    linux: ["/home/you/Videos/Films", "/home/you/Videos/Series", "/home/you/Music"],
-    docker: ["/path/to/films", "/path/to/series", "/path/to/music"],
+    truenas: ["/mnt/tank/media/Movies", "/mnt/tank/media/Shows", "/mnt/tank/media/Music"],
+    linux: ["/home/you/Videos/Movies", "/home/you/Videos/Shows", "/home/you/Music"],
+    docker: ["/path/to/movies", "/path/to/shows", "/path/to/music"],
   }
 
   // ---- The folders form --------------------------------------------------------------------------------------------

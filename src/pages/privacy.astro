@@ -4,7 +4,7 @@ import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro"
 // The privacy policy: the server and its web app, the Xbox app and the phone app (the stores ask for this page), the
 // demo server and this site. Keep it true to the apps: what they keep, what they send where.
 const repo = "https://github.com/StroopwafelCast/stroopwafelcast"
-const updated = "20 December 2026"
+const updated = "21 December 2026"
 const headings = [
   { depth: 2, slug: "the-server-and-its-web-app", text: "The server and its web app" },
   { depth: 2, slug: "the-xbox-app", text: "The Xbox app" },
@@ -48,8 +48,8 @@ const headings = [
   <p>Whoever runs a server can see what it keeps, as with any server.</p>
   <p>
     For posters, descriptions and music information, the server looks things up at
-    <a href="https://www.themoviedb.org">TMDB</a> (films, series and people), and at MusicBrainz, the Cover Art Archive,
-    Wikidata, Wikipedia, Wikimedia Commons and Deezer (music). They're sent what's being looked up, such as a film's
+    <a href="https://www.themoviedb.org">TMDB</a> (movies, TV shows and people), and at MusicBrainz, the Cover Art Archive,
+    Wikidata, Wikipedia, Wikimedia Commons and Deezer (music). They're sent what's being looked up, such as a movie's
     title and year or an album's name, and they see the server's internet address. They're never told who is watching.
     The server downloads the pictures itself, so your devices only talk to your server.
   </p>
@@ -83,7 +83,7 @@ const headings = [
     <li>saves that server's address and a sign-in key from it, encrypted on the phone, but not your password;</li>
     <li>looks for servers on your home network when you add a server, by asking the devices there whether they are a StroopwafelCast server;</li>
     <li>saves your choices, such as subtitles and quality, and how fast the connection to your server was;</li>
-    <li>keeps the films and episodes you download, with their pictures and details, until you delete them or the app;</li>
+    <li>keeps the movies and episodes you download, with their pictures and details, until you delete them or the app;</li>
     <li>keeps what you watch without a connection, and sends it to your server when it can reach it again;</li>
     <li>uses the camera only to scan the sign-in code of a TV or a computer, and does not save or send pictures;</li>
     <li>tells your server the app's version, the phone's system version and, on Android, the phone's model, so the server's Activity page can show which device it is.</li>

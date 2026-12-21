@@ -64,11 +64,57 @@ body {
 }
 
 .feature-text code,
-.prose-inline code {
+.prose-inline :not(pre) > code {
   font-family: var(--font-mono);
   font-size: 0.85em;
   padding: 0.1em 0.35em;
   border-radius: 4px;
   background: var(--color-ink-800);
   color: var(--color-ink-100);
+}
+
+/* An answer in the install wizard, and on the homepage: a link to the next question. */
+.tile {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 4.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-ink-700);
+  border-radius: 10px;
+  background: var(--color-ink-850);
+  transition: background-color 0.1s, border-color 0.1s;
+}
+
+.tile:hover {
+  border-color: var(--color-caramel);
+  background: var(--color-ink-800);
+}
+
+.btn:focus-visible,
+.tile:focus-visible,
+.field:focus-visible {
+  outline: 2px solid var(--color-caramel-light);
+  outline-offset: 2px;
+}
+
+/* 16px: iOS zooms in on a smaller field. */
+.field {
+  width: 100%;
+  height: 2.75rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--color-ink-600);
+  border-radius: 6px;
+  background: var(--color-ink-950);
+  color: var(--color-ink-50);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+}
+
+.field::placeholder {
+  color: var(--color-ink-500);
+}
+
+.field[aria-invalid="true"] {
+  border-color: #e5674f;
 }

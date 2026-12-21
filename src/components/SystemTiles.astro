@@ -1,0 +1,15 @@
+---
+import Tile from "./Tile.astro"
+
+// The install wizard's first question: on its own page, and on the homepage.
+const systems = [
+  { answer: "windows", title: "Windows", text: "10, 11 or Server", icon: "windows-new" },
+  { answer: "truenas", title: "TrueNAS SCALE", text: "24.10 or newer", icon: "server-stack-01" },
+  { answer: "linux", title: "Linux", text: "A PC, mini PC or server", icon: "computer-terminal-01" },
+  { answer: "docker", title: "Other", text: "A Mac or NAS with Docker", icon: "container" },
+]
+---
+
+<div class="grid gap-3 sm:grid-cols-2">
+  {systems.map((s) => <Tile href={`/install/#${s.answer}`} {...s} />)}
+</div>

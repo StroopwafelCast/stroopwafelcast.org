@@ -1,0 +1,26 @@
+---
+import { Icon } from "astro-icon/components"
+
+// One answer of the install wizard. `answer` is what it adds to the address: see src/pages/install.astro.
+interface Props {
+  href: string
+  answer: string
+  title: string
+  /** What the wizard calls this answer afterwards, when the title alone isn't clear. */
+  label?: string
+  text?: string
+  icon: string
+}
+
+const { href, answer, title, label = title, text, icon } = Astro.props
+---
+
+<a href={href} class="tile" data-answer={answer} data-label={label}>
+  <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-caramel-dark/20 text-caramel-light">
+    <Icon name={`hugeicons:${icon}`} class="size-5" />
+  </span>
+  <span class="min-w-0">
+    <span class="block font-semibold text-ink-50">{title}</span>
+    {text && <span class="mt-0.5 block text-sm leading-snug text-ink-400">{text}</span>}
+  </span>
+</a>

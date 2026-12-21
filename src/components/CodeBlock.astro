@@ -2,9 +2,12 @@
 interface Props {
   code: string
   label?: string
+  /** Shown and copied as it is: a file, or a block that a script fills in. */
+  plain?: boolean
+  id?: string
 }
 
-const { code, label = "Terminal" } = Astro.props
+const { code, label = "Terminal", plain = false, id } = Astro.props
 const lines = code.split("\n")
 // What's copied: the commands, without the comments.
 const commands = lines.filter((l) => !l.startsWith("#")).join("\n")
@@ -16,19 +19,19 @@ const commands = lines.filter((l) => !l.startsWith("#")).join("\n")
     <button
       type="button"
       class="copy rounded px-2 py-1 text-xs font-semibold text-ink-300 transition-colors hover:bg-ink-800 hover:text-ink-100"
-      data-code={commands}
+      data-code={plain ? undefined : commands}
     >
       Copy
     </button>
   </div>
-  <pre class="overflow-x-auto px-4 py-4 font-mono text-[0.8125rem] leading-relaxed"><code>{lines.map((line, i) => <Fragment>{i > 0 && "\n"}{line.startsWith("#") ? <span class="text-ink-500">{line}</span> : <Fragment><span class="select-none text-caramel">$ </span>{line}</Fragment>}</Fragment>)}</code></pre>
+  <pre class="overflow-x-auto px-4 py-4 font-mono text-[0.8125rem] leading-relaxed"><code id={id}>{plain ? code : lines.map((line, i) => <Fragment>{i > 0 && "\n"}{line.startsWith("#") ? <span class="text-ink-500">{line}</span> : <Fragment><span class="select-none text-caramel">$ </span>{line}</Fragment>}</Fragment>)}</code></pre>
 </div>
 
 <script>
   document.querySelectorAll<HTMLButtonElement>(".code-block .copy").forEach((btn) => {
     btn.addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(btn.dataset.code ?? "")
+        await navigator.clipboard.writeText(btn.dataset.code ?? btn.closest(".code-block")?.querySelector("code")?.textContent ?? "")
         btn.textContent = "Copied"
       } catch {
         btn.textContent = "Failed"

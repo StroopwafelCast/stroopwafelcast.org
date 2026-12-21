@@ -65,7 +65,7 @@ const gallery = [
 ].filter((g) => shot(g.name))
 
 const hero = shot("home")
-const phone = shot("phone-film") ?? shot("phone-home")
+const phone = shot("phone-app")
 const tv = shot("tv-home")
 ---
 
@@ -198,7 +198,7 @@ const tv = shot("tv-home")
           <a href="/docs/on-the-tv/" class="font-medium text-caramel-light hover:underline">On the TV</a>
         </p>
         <div class="mt-12 grid items-center gap-10 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-16">
-          {phone && <PhoneFrame src={phone} alt="StroopwafelCast on an iPhone" />}
+          {phone && <PhoneFrame src={phone} alt="The StroopwafelCast app on a phone" />}
           {tv && (
             <div class="min-w-0 rounded-2xl border border-ink-700 bg-ink-850 p-3 shadow-[0_32px_64px_-24px_rgb(0_0_0/0.7)]">
               <BrowserFrame src={tv} path="/" alt="StroopwafelCast's TV layout, used with a controller" sizes="(min-width: 1024px) 800px, 100vw" />

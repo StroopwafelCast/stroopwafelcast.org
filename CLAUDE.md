@@ -16,7 +16,7 @@ README.md has the commands and where the content comes from.
   Starlight theme (`src/styles/starlight.css`), the sync and the deploy. Both stylesheets share `src/styles/theme.css`,
   the logo's colours.
 - Screenshots (`src/assets/screenshots/`) come from the app's `scripts/screenshots.sh` (a demo library: nothing of the
-  user's own may appear on the site). The logo files come from the app's `scripts/render-logo.mjs`.
+  user's own may appear on the site). `phone-app.jpg` is the phone app in an emulator, on the demo server. The logo files come from the app's `scripts/render-logo.mjs`.
 - Check before committing: `npm run build` (it fails on a broken guide link) and `npm run check`. Look at pages
   headless (Playwright from the app's `web/node_modules`), never in a window on the user's display; phones too.
 - Push only when the user asks. After a push, follow the deploy with `gh run watch`.

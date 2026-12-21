@@ -20,14 +20,14 @@ const latest = (await getCollection("releases"))
 const gallery = [
   {
     name: "films",
-    path: "/libraries/films",
-    title: "Your films, with posters",
+    path: "/libraries/movies",
+    title: "Your movies, with posters",
     text: "Posters, descriptions and cast from TMDB. Filter by genre, year or what you haven't seen, and let Surprise me pick one.",
   },
   {
     name: "film",
     path: "/items/tears-of-steel",
-    title: "Everything about a film",
+    title: "Everything about a movie",
     text: "Cast, extras and the collection it belongs to. Resume where you stopped, on any device.",
   },
   {
@@ -39,7 +39,7 @@ const gallery = [
   {
     name: "series",
     path: "/items/bonanza",
-    title: "Series by season",
+    title: "TV shows by season",
     text: "Next up on Home, what's left per season, and the subtitles you picked stay on for the next episode.",
   },
   {
@@ -83,7 +83,7 @@ const tv = shot("tv-home")
           </a>
         )}
         <h1 class="mt-4 text-4xl font-extrabold leading-[1.1] tracking-tight text-ink-50 sm:text-5xl">
-          Your films, series, music, TV and radio. On your own server.
+          Your movies, TV shows, music, live TV and radio. On your own server.
         </h1>
         <p class="mt-5 max-w-xl text-lg leading-relaxed text-ink-300">
           StroopwafelCast plays your own media in the browser: on a computer, a phone or the TV, with
@@ -118,7 +118,7 @@ const tv = shot("tv-home")
         <BrowserFrame
           src={hero}
           path="/"
-          alt="StroopwafelCast's Home: Continue watching, Next up, and rows of films and series with their posters"
+          alt="StroopwafelCast's Home: Continue watching, Next up, and rows of movies and TV shows with their posters"
           sizes="(min-width: 1200px) 1152px, 100vw"
           loading="eager"
         />
@@ -176,8 +176,8 @@ const tv = shot("tv-home")
           ))}
         </div>
         <p class="mt-14 max-w-3xl text-xs leading-relaxed text-ink-500">
-          In the screenshots: Tears of Steel, Sintel, Big Buck Bunny and Blender Studio's other open films (CC BY, Blender
-          Foundation); public-domain films and shows, Bonanza among them; albums by Nine Inch Nails, Kimiko Ishizaka, Brad
+          In the screenshots: Tears of Steel, Sintel, Big Buck Bunny and Blender Studio's other open movies (CC BY, Blender
+          Foundation); public-domain movies and TV shows, Bonanza among them; albums by Nine Inch Nails, Kimiko Ishizaka, Brad
           Sucks and Jonathan Coulton, released under Creative Commons licenses. Posters, pictures and descriptions come
           from TMDB, MusicBrainz, Wikipedia and Deezer. The TV channels are made up.
         </p>

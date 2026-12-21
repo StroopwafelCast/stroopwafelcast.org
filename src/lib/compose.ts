@@ -13,7 +13,7 @@ export interface ComposeParts {
 export interface Folder {
   /** The path on the host. */
   path: string
-  /** The path in the container: /media/films. */
+  /** The path in the container: /media/movies. */
   mount: string
 }
 
@@ -42,7 +42,7 @@ export function composeYaml(parts: ComposeParts, a: Answers): string {
     `      - ${scalar(`${a.config}:/config`)}`,
     ...(a.folders.length
       ? a.folders.map((f) => `      - ${scalar(`${f.path}:${f.mount}:ro`)}`)
-      : ["      # Your media, one line for each folder:", "      # - /path/to/films:/media/films:ro"]),
+      : ["      # Your media, one line for each folder:", "      # - /path/to/movies:/media/movies:ro"]),
     ...(a.radio ? [`      - ${parts.usb}`] : []),
     ...(devices.length ? ["    devices:", ...devices.map((d) => `      - ${d}`)] : []),
     ...(a.radio ? parts.usbRules : []),
@@ -71,7 +71,7 @@ export function cleanPath(path: string): string {
 
 /**
  * Where each folder is in the container: /mnt/tank/Home Videos → /media/home-videos, with a number when that one is
- * taken. A media folder with everything in it is /media itself: the app's setup looks there for Films, Series, ….
+ * taken. A media folder with everything in it is /media itself: the app's setup looks there for Movies, TV Shows, ….
  */
 export function mountsFor(paths: string[]): Folder[] {
   const unique = [...new Set(paths)]

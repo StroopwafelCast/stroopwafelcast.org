@@ -10,7 +10,7 @@ interface Props {
 
 const {
   title,
-  description = "StroopwafelCast is a self-hosted media server for films, series, music, live TV and radio. One Docker container; it plays in the browser on a computer, a phone or a TV.",
+  description = "StroopwafelCast is a self-hosted media server for movies, TV shows, music, live TV and radio. One Docker container; it plays in the browser on a computer, a phone or a TV.",
 } = Astro.props
 const fullTitle = title ? `${title} | StroopwafelCast` : "StroopwafelCast: your own media server"
 const canonical = new URL(Astro.url.pathname, Astro.site)

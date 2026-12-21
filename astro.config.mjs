@@ -16,7 +16,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: "StroopwafelCast",
-      description: "A self-hosted media server for films, series, music, live TV and radio.",
+      description: "A self-hosted media server for movies, TV shows, music, live TV and radio.",
       logo: { src: "./src/assets/lockup.png", replacesTitle: true },
       favicon: "/favicon.svg",
       head: [

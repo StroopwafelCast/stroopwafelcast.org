@@ -257,7 +257,7 @@ function readCompose(text) {
 
 const icons = [
   [/import/i, "import"],
-  [/film|series/i, "film-02"],
+  [/film|series|movie/i, "film-02"],
   [/plays/i, "play-circle"],
   [/dvd/i, "cd"],
   [/live tv/i, "tv-01"],

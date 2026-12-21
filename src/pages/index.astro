@@ -6,6 +6,7 @@ import Base from "../layouts/Base.astro"
 import SystemTiles from "../components/SystemTiles.astro"
 import BrowserFrame from "../components/BrowserFrame.astro"
 import PhoneFrame from "../components/PhoneFrame.astro"
+import Stick from "../components/Stick.astro"
 import app from "../generated/app.json"
 import storeBadge from "../assets/microsoft-store.svg"
 
@@ -52,12 +53,6 @@ const gallery = [
     alt: "Skip intro over an episode's title card",
   },
   {
-    name: "guide",
-    path: "/live-tv?view=guide",
-    title: "Live TV with a guide",
-    text: "Internet playlists, an IPTV subscription or an antenna. Record a programme or a whole series from the guide.",
-  },
-  {
     name: "album",
     path: "/music/albums/the-slip",
     title: "Your music",
@@ -68,6 +63,22 @@ const gallery = [
 const hero = shot("home")
 const phone = shot("phone-app")
 const tv = shot("tv-home")
+const guide = shot("guide")
+
+const sticks = [
+  {
+    kind: "tv" as const,
+    title: "A TV tuner, like Hauppauge's WinTV",
+    text: "Free channels from an antenna or the cable (DVB-T, T2 and C), with the guide from the broadcast. With two tuners, you watch one channel while you record another.",
+    alt: "A USB stick for TV with an antenna",
+  },
+  {
+    kind: "radio" as const,
+    title: "An RTL-SDR stick",
+    text: "FM and DAB+ radio with a low-cost USB stick. The setup helps you place the antenna. The stick can also be on a Raspberry Pi near the window.",
+    alt: "A USB stick for radio with an antenna",
+  },
+]
 ---
 
 <Base>
@@ -184,6 +195,45 @@ const tv = shot("tv-home")
       </div>
     </section>
   )}
+
+  <!-- TV and radio -->
+  <section id="tv-and-radio" class="scroll-mt-20 border-t border-ink-800 py-16 lg:py-20">
+    <div class="wrap">
+      <p class="eyebrow">Live TV and radio</p>
+      <h2 class="mt-2 max-w-2xl text-3xl font-bold tracking-tight text-ink-50">TV and radio from your own antenna</h2>
+      <p class="mt-3 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-400">
+        Put a USB stick in your Linux server, and watch and listen on every screen in the house. No stick? Internet
+        channels and stations work without one.
+        <a href="/docs/tv-and-radio-sticks/" class="whitespace-nowrap font-medium text-caramel-light hover:underline">TV and radio sticks</a>
+      </p>
+      <div class="mt-10 grid gap-5 md:grid-cols-2">
+        {sticks.map((s) => (
+          <div class="overflow-hidden rounded-xl border border-ink-800 bg-ink-900">
+            <div class="border-b border-ink-800 bg-ink-950 px-6 py-5"><Stick kind={s.kind} alt={s.alt} /></div>
+            <div class="p-6">
+              <h3 class="text-xl font-bold tracking-tight text-ink-50">{s.title}</h3>
+              <p class="mt-2 leading-relaxed text-ink-400">{s.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+      {guide && (
+        <figure class="mt-16 grid items-center gap-6 lg:grid-cols-12 lg:gap-12">
+          <div class="min-w-0 lg:col-span-8">
+            <BrowserFrame src={guide} path="/live-tv?view=guide" alt="The TV guide of StroopwafelCast, with channels and programmes" sizes="(min-width: 1024px) 760px, 100vw" />
+          </div>
+          <figcaption class="lg:col-span-4">
+            <h3 class="text-xl font-bold tracking-tight text-ink-50">Record it from the guide</h3>
+            <p class="mt-2 text-[1.0625rem] leading-relaxed text-ink-400">
+              Click a programme to record it, or every episode of its series. Channels from an antenna, a playlist or an IPTV
+              subscription are in one guide.
+            </p>
+            <a href="/docs/recording/" class="mt-3 inline-block font-medium text-caramel-light hover:underline">Recording TV</a>
+          </figcaption>
+        </figure>
+      )}
+    </div>
+  </section>
 
   <!-- Phone and TV -->
   {(phone || tv) && (

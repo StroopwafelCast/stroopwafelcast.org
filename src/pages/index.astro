@@ -52,12 +52,6 @@ const gallery = [
     alt: "Skip intro over an episode's title card",
   },
   {
-    name: "guide",
-    path: "/live-tv?view=guide",
-    title: "Live TV with a guide",
-    text: "Internet playlists, an IPTV subscription or an antenna. Record a programme or a whole series from the guide.",
-  },
-  {
     name: "album",
     path: "/music/albums/the-slip",
     title: "Your music",
@@ -68,6 +62,24 @@ const gallery = [
 const hero = shot("home")
 const phone = shot("phone-app")
 const tv = shot("tv-home")
+const live = shot("live")
+
+const antenna = [
+  {
+    src: shot("guide"),
+    path: "/live-tv?view=guide",
+    title: "A guide that records",
+    text: "Click a programme to record it, or every episode of its series. A USB tuner such as a Hauppauge WinTV brings the free channels in your area.",
+    alt: "The TV guide of StroopwafelCast, with channels and programmes",
+  },
+  {
+    src: shot("radio"),
+    path: "/radio",
+    title: "FM and DAB+ radio",
+    text: "A low-cost RTL-SDR tuner finds the stations near you, with their logos and the song that plays now.",
+    alt: "Radio stations in StroopwafelCast, with one that plays",
+  },
+]
 ---
 
 <Base>
@@ -179,11 +191,42 @@ const tv = shot("tv-home")
           In the screenshots: Tears of Steel, Sintel, Big Buck Bunny and Blender Studio's other open films (CC BY, Blender
           Foundation); public-domain films and shows, Bonanza among them; albums by Nine Inch Nails, Kimiko Ishizaka, Brad
           Sucks and Jonathan Coulton, released under Creative Commons licenses. Posters, pictures and descriptions come
-          from TMDB, MusicBrainz, Wikipedia and Deezer. The TV channels are made up.
+          from TMDB, MusicBrainz, Wikipedia and Deezer.
         </p>
       </div>
     </section>
   )}
+
+  <!-- TV and radio -->
+  <section id="tv-and-radio" class="scroll-mt-20 border-t border-ink-800 py-16 lg:py-20">
+    <div class="wrap">
+      <p class="eyebrow">Live TV and radio</p>
+      <h2 class="mt-2 max-w-2xl text-3xl font-bold tracking-tight text-ink-50">TV and radio from your own antenna</h2>
+      <p class="mt-3 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-400">
+        Put a <a href="/docs/tv-and-radio-sticks/" class="font-medium text-caramel-light hover:underline">USB tuner</a> in
+        your Linux server, or use internet channels and stations.
+      </p>
+      {live && (
+        <div class="mt-10">
+          <BrowserFrame src={live} path="/live" alt="A live channel in StroopwafelCast, with the list of channels next to the picture" sizes="(min-width: 1200px) 1150px, 100vw" />
+        </div>
+      )}
+      <div class="mt-10 grid gap-10 md:grid-cols-2 md:gap-8">
+        {antenna.map((a) => a.src && (
+          <figure class="min-w-0">
+            <BrowserFrame src={a.src} path={a.path} alt={a.alt} sizes="(min-width: 768px) 560px, 100vw" />
+            <figcaption class="mt-5">
+              <h3 class="text-xl font-bold tracking-tight text-ink-50">{a.title}</h3>
+              <p class="mt-2 leading-relaxed text-ink-400">{a.text}</p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <p class="mt-14 max-w-3xl text-xs leading-relaxed text-ink-500">
+        The channels and stations are made up. Pictures of the rocket launch: NASA, which does not endorse StroopwafelCast.
+      </p>
+    </div>
+  </section>
 
   <!-- Phone and TV -->
   {(phone || tv) && (

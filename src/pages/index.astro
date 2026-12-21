@@ -3,7 +3,7 @@ import type { ImageMetadata } from "astro"
 import { getCollection } from "astro:content"
 import { Icon } from "astro-icon/components"
 import Base from "../layouts/Base.astro"
-import CodeBlock from "../components/CodeBlock.astro"
+import SystemTiles from "../components/SystemTiles.astro"
 import BrowserFrame from "../components/BrowserFrame.astro"
 import PhoneFrame from "../components/PhoneFrame.astro"
 import app from "../generated/app.json"
@@ -15,13 +15,6 @@ const shot = (name: string) => files[`../assets/screenshots/${name}.jpg`]?.defau
 const latest = (await getCollection("releases"))
   .filter((r) => !r.data.prerelease)
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())[0]
-
-const quickStart = [
-  "# In a folder of its own:",
-  "curl -O https://stroopwafelcast.org/compose.yaml",
-  "# Point its media lines at your folders, then:",
-  "docker compose up -d",
-].join("\n")
 
 const gallery = [
   {
@@ -97,7 +90,7 @@ const tv = shot("tv-home")
           come along if you want them. One Docker container or a Windows service, free and open source.
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
-          <a href="/docs/install/" class="btn btn-primary">
+          <a href="/install/" class="btn btn-primary">
             Install StroopwafelCast
             <Icon name="hugeicons:arrow-right-01" class="size-4" />
           </a>
@@ -109,17 +102,13 @@ const tv = shot("tv-home")
       </div>
 
       <div class="min-w-0 rounded-xl border border-ink-800 bg-ink-900 p-5 sm:p-6">
-        <p class="text-sm font-semibold text-ink-100">Run it with Docker Compose</p>
-        <div class="mt-3">
-          <CodeBlock code={quickStart} />
+        <h2 class="font-semibold text-ink-50">Where do you want to install it?</h2>
+        <div class="mt-4">
+          <SystemTiles />
         </div>
-        <p class="prose-inline mt-4 text-sm leading-relaxed text-ink-400">
-          Then open <code>http://&lt;that computer&gt;:8097</code>, create your account and add your folders.
-          <a href="/docs/install/" class="font-medium text-caramel-light hover:underline">The install guide</a> has the rest.
-        </p>
-        <p class="mt-3 text-sm leading-relaxed text-ink-400">
-          On Windows: <a href="/docs/windows/" class="font-medium text-caramel-light hover:underline">the installer</a>
-          runs it as a service.
+        <p class="mt-4 text-sm leading-relaxed text-ink-400">
+          A few questions, then the exact steps for your system. Or read
+          <a href="/docs/install/" class="font-medium text-caramel-light hover:underline">the install guide</a>.
         </p>
       </div>
     </div>

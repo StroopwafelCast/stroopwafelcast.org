@@ -69,16 +69,30 @@ export function cleanPath(path: string): string {
   return trimmed.length > 1 ? trimmed.replace(/\/+$/, "") || "/" : trimmed
 }
 
-/** /mnt/tank/Home Videos → /media/home-videos, with a number when that one is taken. */
-export function mountFor(path: string, taken: string[]): string {
-  const name =
+/**
+ * Where each folder is in the container: /mnt/tank/Home Videos → /media/home-videos, with a number when that one is
+ * taken. A media folder with everything in it is /media itself: the app's setup looks there for Films, Series, ….
+ */
+export function mountsFor(paths: string[]): Folder[] {
+  const unique = [...new Set(paths)]
+  if (unique.length === 1 && nameOf(unique[0]) === "media") return [{ path: unique[0], mount: "/media" }]
+  const taken = new Set<string>()
+  return unique.map((path) => {
+    const name = nameOf(path)
+    let mount = `/media/${name}`
+    for (let n = 2; taken.has(mount); n++) mount = `/media/${name}-${n}`
+    taken.add(mount)
+    return { path, mount }
+  })
+}
+
+function nameOf(path: string): string {
+  return (
     (path.split("/").pop() ?? "")
       .normalize("NFKD")
       .toLowerCase()
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "") || "folder"
-  let mount = `/media/${name}`
-  for (let n = 2; taken.includes(mount); n++) mount = `/media/${name}-${n}`
-  return mount
+  )
 }

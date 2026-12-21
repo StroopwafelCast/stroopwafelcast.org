@@ -30,11 +30,6 @@ const sticks = [
   { answer: "radio", title: "Radio stick", text: "RTL-SDR, for FM and DAB+", icon: "radio-01" },
   { answer: "tv+radio", title: "Both", label: "TV and radio stick", icon: "usb" },
 ]
-const folders = [
-  { name: "films", label: "Films" },
-  { name: "series", label: "Series" },
-  { name: "music", label: "Music" },
-]
 const link = "font-medium text-caramel-light hover:underline"
 const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:text-4xl"
 ---
@@ -79,20 +74,15 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
     <section data-screen="folders" hidden>
       <h1 tabindex="-1" class={heading}>Where is your media?</h1>
       <p class="mt-3 text-ink-400">
-        The full path on that computer. Leave out what you do not have. StroopwafelCast only reads these folders.
+        The full path of each folder on that computer. One folder with everything in it works too. StroopwafelCast only
+        reads them.
       </p>
       <form id="folders" class="mt-8 space-y-4" novalidate autocomplete="off">
-        {folders.map((f) => (
-          <div>
-            <label for={`folder-${f.name}`} class="mb-1.5 block text-sm font-semibold text-ink-100">{f.label}</label>
-            <input id={`folder-${f.name}`} name={f.name} class="field" autocapitalize="off" autocorrect="off" spellcheck="false" />
-          </div>
-        ))}
-        <div id="extra" class="space-y-4"></div>
-        <template id="extra-row">
+        <div id="media" class="space-y-3 [&>:only-child_button]:hidden"></div>
+        <template id="media-row">
           <div>
             <div class="row flex gap-2">
-              <input class="field" aria-label="Another folder" autocapitalize="off" autocorrect="off" spellcheck="false" />
+              <input class="field" aria-label="Media folder" autocapitalize="off" autocorrect="off" spellcheck="false" />
               <button type="button" aria-label="Remove this folder" title="Remove" class="flex size-11 shrink-0 items-center justify-center rounded-md text-ink-400 hover:bg-ink-800 hover:text-ink-50">
                 <Icon name="hugeicons:cancel-01" class="size-5" />
               </button>
@@ -251,8 +241,8 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
         </Step>
         <Step title="Add your media">
           <div id="mounts" class="space-y-3">
-            <p>Choose these folders in StroopwafelCast:</p>
-            <dl id="mount-list" class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2"></dl>
+            <p>Your folders have these names in StroopwafelCast:</p>
+            <dl id="mount-list" class="grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-6 gap-y-2"></dl>
           </div>
           <p id="no-mounts">You did not enter a folder. Add one under <code>volumes:</code> later, or go back.</p>
         </Step>
@@ -271,13 +261,13 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
 </Base>
 
 <script>
-  import { cleanPath, composeYaml, mountFor, pathError, type Answers, type Folder } from "../lib/compose"
+  import { cleanPath, composeYaml, mountsFor, pathError, type Answers } from "../lib/compose"
 
   const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!
   const all = <T extends HTMLElement>(selector: string) => [...document.querySelectorAll<T>(selector)]
   const wizard = $("#wizard")
   const form = $<HTMLFormElement>("#folders")
-  const extra = $("#extra")
+  const media = $("#media")
   const parts = JSON.parse(wizard.dataset.compose!)
 
   // The questions of each system, in order. Windows needs none: its installer asks.
@@ -287,7 +277,6 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
     linux: ["gpu", "sticks", "folders"],
     docker: ["gpu", "folders"],
   }
-  const labels: Record<string, string> = { films: "Films", series: "Series", music: "Music" }
   const examples: Record<string, string[]> = {
     truenas: ["/mnt/tank/media/Films", "/mnt/tank/media/Series", "/mnt/tank/media/Music"],
     linux: ["/home/you/Videos/Films", "/home/you/Videos/Series", "/home/you/Music"],
@@ -297,29 +286,37 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
   // ---- The folders form --------------------------------------------------------------------------------------------
 
   const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement
-  const extras = () => all<HTMLInputElement>("#extra input")
+  const mediaInputs = () => all<HTMLInputElement>("#media input")
+
+  /** Each empty row shows another example. */
+  function showExamples() {
+    const paths = examples[location.hash.slice(1).split("/")[0]] ?? []
+    mediaInputs().forEach((input, i) => (input.placeholder = paths[i % paths.length] ?? ""))
+  }
 
   function addFolder(value = "") {
-    const row = $<HTMLTemplateElement>("#extra-row").content.firstElementChild!.cloneNode(true) as HTMLElement
+    const row = $<HTMLTemplateElement>("#media-row").content.firstElementChild!.cloneNode(true) as HTMLElement
     const input = row.querySelector("input")!
     input.value = value
     row.querySelector("button")!.addEventListener("click", () => {
-      const next = (row.nextElementSibling ?? row.previousElementSibling)?.querySelector("input") ?? $("#add")
+      const next = (row.nextElementSibling ?? row.previousElementSibling)!.querySelector("input")!
       row.remove()
+      showExamples()
       history.replaceState(saved(), "")
       next.focus()
     })
-    extra.append(row)
+    media.append(row)
+    showExamples()
     return input
   }
 
-  const names = ["films", "series", "music", "config", "uid", "gid"]
-  const saved = () => ({ fields: names.map((n) => field(n).value), extras: extras().map((i) => i.value) })
+  const names = ["config", "uid", "gid"]
+  const saved = () => ({ fields: names.map((n) => field(n).value), folders: mediaInputs().map((i) => i.value) })
 
   function restore(state: ReturnType<typeof saved>) {
     names.forEach((n, i) => (field(n).value = state.fields[i] ?? ""))
-    extra.replaceChildren()
-    state.extras.forEach((value) => addFolder(value))
+    media.replaceChildren()
+    state.folders.forEach((value) => addFolder(value))
   }
 
   /** Marks the wrong fields, with the reason under each; returns the first one. */
@@ -334,7 +331,7 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
       first ??= input
       const p = document.createElement("p")
       p.className = "error mt-1.5 text-sm font-normal text-[#f0907c]"
-      p.id = `error-${input.name || extras().indexOf(input)}`
+      p.id = `error-${input.name || mediaInputs().indexOf(input)}`
       p.textContent = error
       ;(input.closest(".row") ?? input).after(p)
       input.setAttribute("aria-invalid", "true")
@@ -353,19 +350,7 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
   }
 
   function answers(system: string, gpu: string, stick: string): Answers {
-    const folders: Folder[] = []
-    for (const name of ["films", "series", "music"]) {
-      const path = cleanPath(field(name).value)
-      if (path) folders.push({ path, mount: `/media/${name}` })
-    }
-    const taken = ["/media/films", "/media/series", "/media/music"]
-    for (const input of extras()) {
-      const path = cleanPath(input.value)
-      if (!path) continue
-      const mount = mountFor(path, taken)
-      taken.push(mount)
-      folders.push({ path, mount })
-    }
+    const folders = mountsFor(mediaInputs().map((input) => cleanPath(input.value)).filter(Boolean))
     const truenas = system === "truenas"
     return {
       gpu: gpu as Answers["gpu"],
@@ -417,7 +402,7 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
 
     // Each answer is a link to the next question.
     if (screen !== "system") tilesOf(screen).forEach((t) => (t.href = hash([...tokens, t.dataset.answer!])))
-    if (system in examples) examples[system].forEach((path, i) => (field(names[i]).placeholder = path))
+    showExamples()
 
     $("#progress").hidden = !tokens.length
     $("#bar").style.width = `${(100 * tokens.length) / screens.length}%`
@@ -459,8 +444,8 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
       const dt = document.createElement("dt")
       const dd = document.createElement("dd")
       const code = document.createElement("code")
-      dt.className = "min-w-0 break-words"
-      dt.textContent = labels[f.mount.slice("/media/".length)] ?? f.path.split("/").pop()!
+      dt.className = "min-w-0 [overflow-wrap:anywhere]"
+      dt.textContent = f.path
       code.textContent = f.mount
       dd.append(code)
       return [dt, dd]
@@ -488,6 +473,7 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
     addEventListener(event, () => {
       if (location.hash !== shown) render(true)
     })
-  if (history.state?.fields) restore(history.state)
+  if (history.state?.folders) restore(history.state)
+  else addFolder()
   render(false)
 </script>

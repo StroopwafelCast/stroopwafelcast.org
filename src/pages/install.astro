@@ -235,6 +235,21 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
           </p>
         </Step>
 
+        <Step title="Allow it in the firewall" if="synology">
+          <p>
+            Skip this step if the firewall of the NAS is off. Go to Control Panel → Security → Firewall →
+            <strong>Edit Rules</strong>, and allow these two above a rule that denies everything:
+          </p>
+          <ul class="list-disc space-y-2 pl-5">
+            <li>Port <code>8097</code> (TCP and UDP) from your home network, for your devices.</li>
+            <li>
+              All ports from <code>172.16.0.0</code> with mask <code>255.240.0.0</code>, the network of Container
+              Manager. StroopwafelCast needs it to get movie information.
+            </li>
+          </ul>
+          <p>Then restart the project.</p>
+        </Step>
+
         <Step title="Start StroopwafelCast" if="linux">
           <p>
             Paste this in a terminal on that computer. It makes <code>~/stroopwafelcast/compose.yaml</code> (and replaces

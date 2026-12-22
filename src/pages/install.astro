@@ -34,7 +34,7 @@ const link = "font-medium text-caramel-light hover:underline"
 const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:text-4xl"
 ---
 
-<Base title="Install" description="Answer a few questions and get the exact steps to install StroopwafelCast on Windows, TrueNAS SCALE, Linux or another computer with Docker.">
+<Base title="Install" description="Answer a few questions and get the exact steps to install StroopwafelCast on Windows, TrueNAS SCALE, Synology, Linux or another computer with Docker.">
   <div id="wizard" class="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 lg:py-16" data-compose={JSON.stringify(app.compose)}>
     <!-- Where you are: a bar, and the answers so far (each goes back to its question) -->
     <div id="progress" class="mb-8" hidden>
@@ -98,11 +98,13 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
           <input id="config" name="config" class="field" placeholder="/mnt/tank/apps/stroopwafelcast" autocapitalize="off" autocorrect="off" spellcheck="false" />
         </div>
 
-        <details class="border-t border-ink-800 pt-4" data-if="linux docker">
+        <details id="user" class="border-t border-ink-800 pt-4" data-if="linux docker synology">
           <summary class="cursor-pointer text-sm font-semibold text-ink-300">User and group</summary>
           <p class="prose-inline mt-3 text-sm leading-relaxed text-ink-400">
-            StroopwafelCast runs as this user, which must be able to read your media. 1000 is the first user on most
-            Linux systems. The command <code>id</code> shows your numbers.
+            StroopwafelCast runs as this user, which must be able to read your media.
+            <span data-if="linux docker">1000 is the first user on most Linux systems.</span>
+            <span data-if="synology">1026 is the first user on most Synology systems.</span>
+            The command <code>id</code> shows your numbers.
           </p>
           <div class="mt-3 grid max-w-xs grid-cols-2 gap-3">
             <label class="text-sm font-semibold text-ink-100">User<input name="uid" value="1000" inputmode="numeric" class="field mt-1.5" /></label>
@@ -155,7 +157,7 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
 
     <section data-screen="done" hidden>
       <h1 tabindex="-1" class={heading}>
-        <span data-if="linux">Install on Linux</span><span data-if="truenas">Install on TrueNAS SCALE</span><span data-if="docker">Install with Docker</span>
+        <span data-if="linux">Install on Linux</span><span data-if="truenas">Install on TrueNAS SCALE</span><span data-if="synology">Install on a Synology NAS</span><span data-if="docker">Install with Docker</span>
       </h1>
       <ol class="mt-8 space-y-9">
         <Step title="Install Docker" if="linux">
@@ -211,6 +213,29 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
           <p class="text-sm text-ink-400" data-if="nvidia">
             If the log of the app says "No NVIDIA encoder", add <code>runtime: nvidia</code> to the service.
           </p>
+        </Step>
+
+        <Step title="Make the folders" if="synology">
+          <p>
+            Install <strong>Container Manager</strong> from Package Center. In File Station, make the folder
+            <code>stroopwafelcast</code> in <code>docker</code>, and the folder <code>config</code> in that one.
+            Container Manager does not make them.
+          </p>
+        </Step>
+        <Step title="Give your user access" if="synology">
+          <p>
+            Right-click <code>config</code> → Properties → Permission → <strong>Create</strong>. Choose your user, and
+            allow <strong>Read</strong> and <strong>Write</strong>. Select <strong>Apply to this folder, sub-folders and
+            files</strong> and save.
+          </p>
+        </Step>
+        <Step title="Start StroopwafelCast" if="synology">
+          <p>
+            In Container Manager, go to Project → <strong>Create</strong>. Use the name <code>stroopwafelcast</code>,
+            choose the folder <code>docker/stroopwafelcast</code>, and paste this:
+          </p>
+          <CodeBlock id="yaml-synology" label="compose.yaml" code="" plain />
+          <p>You do not need a web portal.</p>
         </Step>
 
         <Step title="Start StroopwafelCast" if="linux">
@@ -274,11 +299,14 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
   const questions: Record<string, string[]> = {
     windows: [],
     truenas: ["gpu", "folders"],
+    // No graphics: some models and DSM versions have no /dev/dri, and then the container does not start.
+    synology: ["folders"],
     linux: ["gpu", "sticks", "folders"],
     docker: ["gpu", "folders"],
   }
   const examples: Record<string, string[]> = {
     truenas: ["/mnt/tank/media/Movies", "/mnt/tank/media/Shows", "/mnt/tank/media/Music"],
+    synology: ["/volume1/video/Movies", "/volume1/video/Shows", "/volume1/music"],
     linux: ["/home/you/Videos/Movies", "/home/you/Videos/Shows", "/home/you/Music"],
     docker: ["/path/to/movies", "/path/to/shows", "/path/to/music"],
   }
@@ -317,6 +345,15 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
     names.forEach((n, i) => (field(n).value = state.fields[i] ?? ""))
     media.replaceChildren()
     state.folders.forEach((value) => addFolder(value))
+  }
+
+  /** The first user of the system, until someone types another one. */
+  function showUser(system: string) {
+    const first = system === "synology" ? ["1026", "100"] : ["1000", "1000"]
+    const other = system === "synology" ? ["1000", "1000"] : ["1026", "100"]
+    const user = [field("uid"), field("gid")]
+    if (user.every((input, i) => input.value.trim() === other[i])) user.forEach((input, i) => (input.value = first[i]))
+    if (system === "synology") $<HTMLDetailsElement>("#user").open = true
   }
 
   /** Marks the wrong fields, with the reason under each; returns the first one. */
@@ -393,6 +430,7 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
     shown = location.hash
 
     const [system = ""] = tokens
+    if (system) showUser(system)
     const screen = screens[tokens.length] ?? (system === "windows" ? "windows" : "done")
     all("[data-screen]").forEach((s) => (s.hidden = s.dataset.screen !== screen))
 
@@ -415,7 +453,7 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
       return a
     }))
 
-    if (screen === "done") showResult(answers(system, tokens[1], system === "linux" ? tokens[2] : "none"))
+    if (screen === "done") showResult(answers(system, system === "synology" ? "none" : tokens[1], system === "linux" ? tokens[2] : "none"))
     if (moved) {
       scrollTo({ top: 0, behavior: "instant" })
       $(`[data-screen="${screen}"] h1`).focus({ preventScroll: true })
@@ -426,7 +464,7 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
 
   function showResult(a: Answers) {
     const yaml = composeYaml(parts, a)
-    $("#yaml-truenas").textContent = $("#yaml-docker").textContent = yaml
+    $("#yaml-truenas").textContent = $("#yaml-synology").textContent = $("#yaml-docker").textContent = yaml
     $("#command").textContent = [
       "mkdir -p ~/stroopwafelcast && cd ~/stroopwafelcast && cat > compose.yaml <<'EOF'",
       yaml + "EOF",

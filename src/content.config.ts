@@ -36,6 +36,7 @@ const releases = defineCollection({
             url: r.html_url,
             prerelease: r.prerelease,
             installer: r.assets.find((a) => a.name.endsWith("-setup.exe"))?.browser_download_url,
+            spk: r.assets.find((a) => a.name.endsWith(".spk"))?.browser_download_url,
           },
         })
         store.set({ id, data, body: r.body ?? "", rendered: await renderMarkdown(r.body ?? "") })
@@ -50,6 +51,8 @@ const releases = defineCollection({
     prerelease: z.boolean(),
     // The Windows installer, for the install wizard.
     installer: z.url().optional(),
+    // The Synology package, the same.
+    spk: z.url().optional(),
   }),
 })
 

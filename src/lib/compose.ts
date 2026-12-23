@@ -21,8 +21,6 @@ export interface Answers {
   gpu: "nvidia" | "intel" | "amd" | "none"
   tv: boolean
   radio: boolean
-  /** Where /config is on the host. */
-  config: string
   folders: Folder[]
   /** The user and group to run as; left out of the file when it's the default. */
   uid: string
@@ -39,7 +37,7 @@ export function composeYaml(parts: ComposeParts, a: Answers): string {
     ...parts.service,
     ...(a.uid !== "1000" || a.gid !== "1000" ? ["    environment:", `      - PUID=${a.uid}`, `      - PGID=${a.gid}`] : []),
     "    volumes:",
-    `      - ${scalar(`${a.config}:/config`)}`,
+    `      - ${"./config:/config"}`,
     ...(a.folders.length
       ? a.folders.map((f) => `      - ${scalar(`${f.path}:${f.mount}:ro`)}`)
       : ["      # Your media, one line for each folder:", "      # - /path/to/movies:/media/movies:ro"]),

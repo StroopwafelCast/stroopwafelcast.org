@@ -94,11 +94,6 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
           <Icon name="hugeicons:plus-sign" class="size-4" />Add a folder
         </button>
 
-        <div class="border-t border-ink-800 pt-5" data-if="truenas">
-          <label for="config" class="mb-1.5 block text-sm font-semibold text-ink-100">Dataset for StroopwafelCast's own data</label>
-          <input id="config" name="config" class="field" placeholder="/mnt/tank/apps/stroopwafelcast" autocapitalize="off" autocorrect="off" spellcheck="false" />
-        </div>
-
         <details id="user" class="border-t border-ink-800 pt-4" data-if="linux docker">
           <summary class="cursor-pointer text-sm font-semibold text-ink-300">User and group</summary>
           <p class="prose-inline mt-3 text-sm leading-relaxed text-ink-400">
@@ -237,21 +232,22 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
           </p>
           <p>Make sure that the graphics are not reserved for VMs: System → Advanced → Isolated GPU Devices.</p>
         </Step>
-        <Step title="Prepare the datasets" if="truenas">
-          <p>
-            Make the dataset <code data-fill="config"></code>. Make sure that the user <code>apps</code> (568) can read
-            your media.
-          </p>
+        <Step title="Let it read your media" if="truenas">
+          <p>StroopwafelCast runs as the user <code>apps</code> (568). Make sure that this user can read your media dataset.</p>
         </Step>
         <Step title="Install the app" if="truenas">
           <p>
-            Go to Apps → Discover Apps → ⋮ → <strong>Install via YAML</strong>. Use the name <code>stroopwafelcast</code>
-            and paste this:
+            Go to Apps → Discover Apps, search for <strong>StroopwafelCast</strong> and select <strong>Install</strong>.
+            Change these settings:
           </p>
-          <CodeBlock id="yaml-truenas" label="YAML" code="" plain />
-          <p class="text-sm text-ink-400" data-if="nvidia">
-            If the log of the app says "No NVIDIA encoder", add <code>runtime: nvidia</code> to the service.
-          </p>
+          <ul class="list-disc space-y-2 pl-5">
+            <li>
+              <strong>Media Storage:</strong> set the type to <strong>Host Path</strong> and choose your media dataset.
+            </li>
+            <li data-if="nvidia intel amd"><strong>GPU Configuration:</strong> select your graphics card.</li>
+            <li data-if="none"><strong>CPUs:</strong> a higher limit makes video conversion faster.</li>
+          </ul>
+          <p class="text-sm text-ink-400">Keep <strong>Host Network</strong> off.</p>
         </Step>
 
         <Step title="Start StroopwafelCast" if="linux">
@@ -280,7 +276,13 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
             Open <code>http://&lt;address of that computer&gt;:8097</code>. The first account is the administrator.
           </p>
         </Step>
-        <Step title="Add your media">
+        <Step title="Add your media" if="truenas">
+          <p>
+            Your media dataset is <code>/media</code> in StroopwafelCast. To use more datasets, see
+            <a href="/docs/truenas/" class={link}>TrueNAS SCALE</a>.
+          </p>
+        </Step>
+        <Step title="Add your media" if="linux docker">
           <div id="mounts" class="space-y-3">
             <p>Your folders have these names in StroopwafelCast:</p>
             <dl id="mount-list" class="grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-6 gap-y-2"></dl>
@@ -311,16 +313,16 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
   const media = $("#media")
   const parts = JSON.parse(wizard.dataset.compose!)
 
-  // The questions of each system, in order. Windows and Synology need none: their installers ask.
+  // The questions of each system, in order. Windows and Synology need none: their installers ask. TrueNAS asks for
+  // the folders itself.
   const questions: Record<string, string[]> = {
     windows: [],
-    truenas: ["gpu", "folders"],
+    truenas: ["gpu"],
     synology: [],
     linux: ["gpu", "sticks", "folders"],
     docker: ["gpu", "folders"],
   }
   const examples: Record<string, string[]> = {
-    truenas: ["/mnt/tank/media/Movies", "/mnt/tank/media/Shows", "/mnt/tank/media/Music"],
     linux: ["/home/you/Videos/Movies", "/home/you/Videos/Shows", "/home/you/Music"],
     docker: ["/path/to/movies", "/path/to/shows", "/path/to/music"],
   }
@@ -352,7 +354,7 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
     return input
   }
 
-  const names = ["config", "uid", "gid"]
+  const names = ["uid", "gid"]
   const saved = () => ({ fields: names.map((n) => field(n).value), folders: mediaInputs().map((i) => i.value) })
 
   function restore(state: ReturnType<typeof saved>) {
@@ -362,11 +364,11 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
   }
 
   /** Marks the wrong fields, with the reason under each; returns the first one. */
-  function check(system: string) {
+  function check() {
     form.querySelectorAll(".error").forEach((e) => e.remove())
     let first: HTMLInputElement | undefined
     for (const input of [...form.querySelectorAll("input")]) {
-      const error = fieldError(input, system)
+      const error = fieldError(input)
       input.removeAttribute("aria-invalid")
       input.removeAttribute("aria-describedby")
       if (!error) continue
@@ -382,26 +384,22 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
     return first
   }
 
-  function fieldError(input: HTMLInputElement, system: string) {
+  function fieldError(input: HTMLInputElement) {
     if (input.name === "uid" || input.name === "gid")
-      return system === "truenas" || /^\d+$/.test(input.value.trim()) ? null : "Enter a number."
-    if (input.name === "config" && system !== "truenas") return null
+      return /^\d+$/.test(input.value.trim()) ? null : "Enter a number."
     const path = cleanPath(input.value)
-    if (!path) return input.name === "config" ? "Enter a dataset." : null
-    return pathError(path)
+    return path ? pathError(path) : null
   }
 
-  function answers(system: string, gpu: string, stick: string): Answers {
+  function answers(gpu: string, stick: string): Answers {
     const folders = mountsFor(mediaInputs().map((input) => cleanPath(input.value)).filter(Boolean))
-    const truenas = system === "truenas"
     return {
       gpu: gpu as Answers["gpu"],
       tv: stick.includes("tv"),
       radio: stick.includes("radio"),
-      config: truenas ? cleanPath(field("config").value) : "./config",
       folders,
-      uid: truenas ? "568" : field("uid").value.trim(),
-      gid: truenas ? "568" : field("gid").value.trim(),
+      uid: field("uid").value.trim(),
+      gid: field("gid").value.trim(),
     }
   }
 
@@ -419,7 +417,7 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
     const good = [system]
     for (const [i, screen] of questions[system].entries()) {
       const token = tokens[i + 1]
-      const fits = screen === "folders" ? token === "done" && !check(system) : tilesOf(screen).some((t) => t.dataset.answer === token)
+      const fits = screen === "folders" ? token === "done" && !check() : tilesOf(screen).some((t) => t.dataset.answer === token)
       if (!fits) break
       good.push(token)
     }
@@ -457,7 +455,7 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
       return a
     }))
 
-    if (screen === "done") showResult(answers(system, tokens[1], system === "linux" ? tokens[2] : "none"))
+    if (screen === "done") showResult(answers(tokens[1], system === "linux" ? tokens[2] : "none"))
     if (moved) {
       scrollTo({ top: 0, behavior: "instant" })
       $(`[data-screen="${screen}"] h1`).focus({ preventScroll: true })
@@ -468,13 +466,12 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
 
   function showResult(a: Answers) {
     const yaml = composeYaml(parts, a)
-    $("#yaml-truenas").textContent = $("#yaml-docker").textContent = yaml
+    $("#yaml-docker").textContent = yaml
     $("#command").textContent = [
       "mkdir -p ~/stroopwafelcast && cd ~/stroopwafelcast && cat > compose.yaml <<'EOF'",
       yaml + "EOF",
       "sudo docker compose up -d",
     ].join("\n")
-    all("[data-fill=config]").forEach((e) => (e.textContent = a.config))
 
     URL.revokeObjectURL(file)
     file = URL.createObjectURL(new Blob([yaml], { type: "application/yaml" }))
@@ -497,7 +494,7 @@ const heading = "text-3xl font-bold tracking-tight text-ink-50 outline-none sm:t
   form.addEventListener("submit", (e) => {
     e.preventDefault()
     const { tokens } = read()
-    const wrong = check(tokens[0])
+    const wrong = check()
     if (wrong) {
       const details = wrong.closest("details")
       if (details) details.open = true

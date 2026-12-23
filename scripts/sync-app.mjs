@@ -20,7 +20,7 @@ const generated = join(root, "src/generated")
 /** What the site puts above a guide page that the install wizard (src/pages/install.astro) also covers. */
 const wizardLinks = {
   "install.md": "The [install wizard](/install/) asks a few questions and makes your `compose.yaml`. This page has the manual steps.",
-  "truenas.md": "The [install wizard](/install/#truenas) makes the YAML for your system. This page has the manual steps.",
+  "truenas.md": "StroopwafelCast is in the app catalog of TrueNAS. The [install wizard](/install/#truenas) has the steps for your system.",
 }
 
 export function appDir() {

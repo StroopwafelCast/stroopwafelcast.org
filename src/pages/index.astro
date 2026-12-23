@@ -7,6 +7,7 @@ import SystemTiles from "../components/SystemTiles.astro"
 import BrowserFrame from "../components/BrowserFrame.astro"
 import PhoneFrame from "../components/PhoneFrame.astro"
 import app from "../generated/app.json"
+import appStoreBadge from "../assets/app-store.svg"
 import storeBadge from "../assets/microsoft-store.svg"
 
 // Screenshots of a demo library, made by scripts/screenshots.sh in the app's repo. A missing one is left out.
@@ -235,14 +236,17 @@ const antenna = [
         <p class="eyebrow">Every screen</p>
         <h2 class="mt-2 max-w-2xl text-3xl font-bold tracking-tight text-ink-50">On your phone, and on the TV</h2>
         <p class="mt-3 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-400">
-          Apps for iPhone and Android are coming soon, with downloads to watch offline. Until then, open StroopwafelCast in
-          the browser of your phone. For the TV, there is an Xbox app, and a layout for a controller or a remote in any
-          browser. <a href="/docs/on-the-tv/" class="font-medium text-caramel-light hover:underline">On the TV</a>
+          The iPhone app has downloads to watch offline. The Android app is coming soon. Until then, open StroopwafelCast in
+          the browser of your Android phone. For the TV, there is an Xbox app, and a layout for a controller or a remote in
+          any browser. <a href="/docs/on-the-tv/" class="font-medium text-caramel-light hover:underline">On the TV</a>
         </p>
-        <!-- The app stores' badges; the App Store and Google Play come here when the phone apps are out. -->
+        <!-- The app stores' badges; Google Play comes here when the Android app is out. -->
         <div class="mt-6 flex flex-wrap items-center gap-3">
+          <a href="https://apps.apple.com/app/stroopwafelcast/id6849316679" target="_blank" rel="noopener" class="rounded-md">
+            <img src={appStoreBadge.src} width="132" height="44" loading="lazy" alt="Download the iPhone app on the App Store" />
+          </a>
           <!-- The Store page, not Microsoft's direct link: that downloads a Windows installer, and the app is for Xbox only. -->
-          <a href="https://apps.microsoft.com/detail/9PP75K0WPTL7" class="rounded-md">
+          <a href="https://apps.microsoft.com/detail/9PP75K0WPTL7" target="_blank" rel="noopener" class="rounded-md">
             <img src={storeBadge.src} width="161" height="44" loading="lazy" alt="Download the Xbox app from the Microsoft Store" />
           </a>
         </div>

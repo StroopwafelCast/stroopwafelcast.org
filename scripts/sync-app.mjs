@@ -259,7 +259,7 @@ const icons = [
   [/out of the box/i, "package-open"],
   [/import/i, "import"],
   [/film|series|movie/i, "film-02"],
-  [/plays/i, "play-circle"],
+  [/plays|transcoding/i, "play-circle"],
   [/dvd|disc/i, "cd"],
   [/blu-ray/i, "disc-3"],
   [/recording/i, "record"],

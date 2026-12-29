@@ -63,6 +63,16 @@ body {
   color: var(--color-caramel-light);
 }
 
+.feature-text a {
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-caramel-light);
+}
+
+.feature-text a:hover {
+  text-decoration: underline;
+}
+
 .feature-text code,
 .prose-inline :not(pre) > code {
   font-family: var(--font-mono);
